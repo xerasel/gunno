@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ぎゅんの Studio</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --surface: #fff; --border: #dfe3e8;
+    --text: #1c212b; --muted: #636e7e; --primary: #2563eb;
+    --primary-bg: #eff6ff; --accent: #0f766e; --danger: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 100; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
+  .badge { font-size: 0.72rem; background: var(--primary-bg); color: var(--primary); padding: 2px 8px; border-radius: 99px; font-weight: 600; }
+  nav.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab-btn { border: 1px solid transparent; background: transparent; padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .tab-btn:hover { background: var(--bg); color: var(--text); }
+  .tab-btn.active { background: var(--primary-bg); color: var(--primary); border-color: #bfdbfe; }
+  main { max-width: 1380px; margin: 16px auto; padding: 0 14px; }
+  .panel-view { display: none; }
+  .panel-view.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; align-items: start; }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+  .card-title { margin: 0 0 12px; font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 6px 11px; border-radius: 7px; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .btn:hover { background: var(--bg); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-danger { color: var(--danger); border-color: #fecaca; }
+  .btn-sm { padding: 4px 8px; font-size: 0.74rem; }
+  textarea, input[type="text"], select { width: 100%; border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; font-size: 0.9rem; font-family: inherit; background: #fff; color: var(--text); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+  .preview-box { margin-top: 12px; border: 1px solid var(--border); border-radius: 8px; padding: 18px; min-height: 140px; background: #fff; line-height: 1.9; word-break: break-word; white-space: pre-wrap; }
+  .gyunno-inline { display: inline-flex; align-items: center; justify-content: center; vertical-align: -0.14em; margin: 0 1px; cursor: pointer; border-radius: 4px; }
+  .gyunno-inline:hover { background: rgba(37,99,235,.1); }
+  .gyunno-inline svg { display: block; width: 1.15em; height: 1.15em; }
+  .cat-pills { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0; }
+  .pill { padding: 4px 9px; border-radius: 99px; font-size: 0.74rem; border: 1px solid var(--border); background: var(--bg); cursor: pointer; font-weight: 600; color: var(--muted); }
+  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .glyph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 7px; max-height: 520px; overflow-y: auto; padding-right: 4px; }
+  .glyph-item { border: 1px solid var(--border); border-radius: 8px; padding: 8px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; background: #fff; position: relative; transition: .12s; }
+  .glyph-item:hover { border-color: var(--primary); background: var(--primary-bg); transform: translateY(-1px); }
+  .glyph-label { font-size: 0.7rem; text-align: center; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 3px; }
+  .glyph-tag { position: absolute; top: 2px; right: 4px; font-size: 0.58rem; color: var(--muted); }
+  .builder-stage { display: flex; flex-direction: column; align-items: center; background: #fafbfc; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+  .builder-sizes { display: flex; align-items: flex-end; gap: 16px; }
+  .size-box { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.7rem; color: var(--muted); }
+  .size-box > div { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px; display: flex; align-items: center; justify-content: center; }
+  .part-slot { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; background: #fafbfc; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mod-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mod-toggle { border: 1px solid var(--border); background: #fff; padding: 5px 9px; border-radius: 6px; font-size: 0.78rem; cursor: pointer; font-weight: 600; }
+  .mod-toggle.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .hint { font-size: 0.78rem; color: var(--muted); margin: 4px 0 0; }
+  .recipe-bar { margin-top: 10px; padding: 8px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 7px; font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: #1e293b; color: #fff; padding: 9px 15px; border-radius: 8px; font-size: 0.85rem; opacity: 0; pointer-events: none; transition: .25s; z-index: 999; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span id="brandLogo"></span>
+    <span>ぎゅんの Studio</span>
+  </div>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="editor">文章エディタ</button>
+    <button class="tab-btn" data-tab="builder">文字合成・精査</button>
+    <button class="tab-btn" data-tab="allchars">全文字一覧表</button>
+    <button class="tab-btn" data-tab="manage">バックアップ・保存</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 1. 文章エディタ -->
+  <section id="tab-editor" class="panel-view active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>混植エディタ（表音文字 × ぎゅんの）</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm btn-danger" id="btnClearText">消去</button>
+          </div>
+        </div>
+        <textarea id="editorInput" rows="4" placeholder="普通の漢字交じりの文章（例：私は今日、犬と森へ歩いた。黄色の花や青い川を見ると楽しい！）をそのまま入力できます。"></textarea>
+        <p class="hint">※ 日本語・英語問わず、文章中の漢字は括弧なしで自動変換されます。区切りを指定したい時だけスペースで分けてください（変換後にスペースは自動で詰まります）。</p>
+        <div class="toolbar">
+          <label style="font-size:0.8rem; font-weight:600;">サイズ:
+            <select id="previewSize" style="width:auto; padding:4px 8px; font-size:0.8rem;">
+              <option value="20">20px</option>
+              <option value="28" selected>28px</option>
+              <option value="38">38px</option>
+              <option value="52">52px</option>
+            </select>
+          </label>
+          <label style="font-size:0.8rem; font-weight:600;">文字色: <input type="color" id="previewColor" value="#1c212b" style="width:32px; height:26px; padding:1px; vertical-align:middle;"></label>
+          <label style="font-size:0.8rem; font-weight:600;">背景: <input type="color" id="previewBg" value="#ffffff" style="width:32px; height:26px; padding:1px; vertical-align:middle;"></label>
+          <button class="btn btn-primary btn-sm" id="btnExportPng" style="margin-left:auto;">PNG画像で保存</button>
+        </div>
+        <div id="previewBox" class="preview-box" style="font-size:28px;"></div>
+        <div id="recipeBar" class="recipe-bar"><span>プレビューの文字をクリックすると、組み合わせ構造の確認・修正ができます。</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>辞書パレット（クリックで挿入）</span>
+          <select id="insertMode" style="width:auto; padding:3px 7px; font-size:0.75rem;">
+            <option value="plain" selected>挿入: 漢字そのまま (括弧なし)</option>
+            <option value="stem">挿入: 語幹のみ (括弧なし)</option>
+            <option value="full">挿入: [意味そのまま]</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" id="dictSearch" placeholder="意味・語幹で検索（例: 楽、歩、順序、次元...）">
+          <span id="dictCount" style="font-size:0.75rem; color:var(--muted); white-space:nowrap;"></span>
+        </div>
+        <div class="cat-pills" id="catPills"></div>
+        <div class="glyph-grid" id="dictGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 文字合成・精査 -->
+  <section id="tab-builder" class="panel-view">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>文字の組み立て・組み合わせ精査</span>
+          <button class="btn btn-sm" id="btnResetBuilder">新規リセット</button>
+        </div>
+        <div class="builder-stage">
+          <div class="builder-sizes">
+            <div class="size-box"><div id="bpLg"></div><span>拡大 (128px)</span></div>
+            <div class="size-box"><div id="bpMd"></div><span>標準 (42px)</span></div>
+            <div class="size-box"><div id="bpSm"></div><span>小 (24px)</span></div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px;">配置レイアウト</label>
+          <select id="builderLayout">
+            <option value="single">単体（100%）</option>
+            <option value="tb" selected>上下 2分割（上1/2＋下1/2）</option>
+            <option value="lr">左右 2分割（左1/2＋右1/2）</option>
+            <option value="lr_b">左上1/4・右上1/4 ＋ 下1/2（混色等）</option>
+            <option value="t_lr">上1/2 ＋ 左下1/4・右下1/4（計画・偶然等）</option>
+            <option value="tb_r">左上1/4・左下1/4 ＋ 右1/2（犬・お湯等）</option>
+            <option value="l_tb">左1/2 ＋ 右上1/4・右下1/4（鯨等）</option>
+          </select>
+        </div>
+
+        <div id="builderSlots"></div>
+
+        <div style="margin-top:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <label style="font-size:0.8rem; font-weight:700;">機能部首・囲み（適用対象）</label>
+            <div id="modScopeBar" style="display:flex; flex-wrap:wrap; gap:4px;"></div>
+          </div>
+          <div class="mod-grid" id="builderMods">
+            <button type="button" class="mod-toggle" data-mod="reverse">﹁ 右上に逆</button>
+            <button type="button" class="mod-toggle" data-mod="move">∟ 左下に動き</button>
+            <button type="button" class="mod-toggle" data-mod="circle">○ 円囲み</button>
+            <button type="button" class="mod-toggle" data-mod="circle2">◎ 二重円（累乗）</button>
+            <button type="button" class="mod-toggle" data-mod="square">□ 序数囲み</button>
+            <button type="button" class="mod-toggle" data-mod="boundH">＝ 上下境界</button>
+            <button type="button" class="mod-toggle" data-mod="timeL">｜ 左に変化</button>
+            <button type="button" class="mod-toggle" data-mod="timeR">｜ 右に変化</button>
+          </div>
+        </div>
+
+        <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:grid; gap:8px;">
+          <div style="display:grid; grid-template-columns:140px 1fr; gap:6px;">
+            <input type="text" id="newMainKanji" placeholder="漢字（例: 走）">
+            <input type="text" id="newSubKanji" placeholder="サブの漢字（任意・、やスペース区切りで複数可）">
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-primary" id="btnUpdateGlyph" style="display:none;">上書き更新</button>
+            <button class="btn btn-accent" id="btnSaveGlyph" style="flex:1; justify-content:center;">新しい文字として登録</button>
+            <button class="btn btn-danger" id="btnDeleteGlyph" style="display:none;">削除</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>部首選択（クリックしてスロットに配置）</span>
+          <span id="activeSlotBadge" class="badge">スロット1を選択中</span>
+        </div>
+        <input type="text" id="builderPartSearch" placeholder="部首・文字を検索..." style="margin-bottom:10px;">
+        <div class="glyph-grid" id="builderPartGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 全文字一覧表 -->
+  <section id="tab-allchars" class="panel-view">
+    <div class="card">
+      <div class="card-title">
+        <span>全収録部首・文字一覧（クリックするとビルダーで精査・編集できます）</span>
+        <input type="text" id="inspectSearch" placeholder="一覧を絞り込み..." style="max-width:240px;">
+      </div>
+      <div class="glyph-grid" id="allInspectGrid" style="max-height:none; grid-template-columns:repeat(auto-fill, minmax(105px, 1fr));"></div>
+    </div>
+  </section>
+
+  <!-- 4. データ管理 -->
+  <section id="tab-manage" class="panel-view">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">辞書データの保存・復元</div>
+        <p class="hint" style="margin-bottom:12px;">精査・編集した辞書はブラウザに自動保存されます。JSONバックアップや、編集済みのHTMLアプリとしての書き出しも可能です。</p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn btn-primary" id="btnExportSelfHtml">編集済みHTMLを保存</button>
+          <button class="btn" id="btnExportJson">JSON書き出し</button>
+          <label class="btn" style="cursor:pointer;">JSON読み込み<input type="file" id="importJsonFile" accept="application/json" style="display:none;"></label>
+          <button class="btn btn-danger" id="btnResetDict">初期辞書に戻す</button>
+        </div>
+      </div>
+      </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+<script id="embedded-app-data" type="application/json">[]</script>
+
+<script>
+// =========================================================
+// 1. 基本部首＋時間グラデーションパーツ (100x100)
+// =========================================================
+const BASE_RADICALS = {
+  sun:      ["M 12 69 A 38 38 0 0 1 88 69 Z"],
+  wind:     ["M 12 69 A 38 38 0 0 1 88 69"],
+  grass:    ["M 12 86 A 38 38 0 0 1 88 86", "M 50 12 L 50 86"],
+  fire:     ["M 12 67 C 12 37 38 22 50 42 C 62 22 88 37 88 67"],
+
+  person:   ["M 50 13 A 14 14 0 1 1 49.9 13 Z", "M 12 86 A 38 45 0 0 1 88 86"],
+  head:     ["M 18 32 L 84 32 L 46 74"],
+  nose:     ["M 58 16 L 26 65 L 58 65", "M 58 50 L 58 84"],
+  mouth:    ["M 14 20 L 86 20 L 50 84 Z"],
+  eye:      ["M 12 67 A 38 38 0 0 1 88 67", "M 50 29 A 19 19 0 1 1 49.9 29 Z"],
+  ear:      ["M 27 36 C 28 10 74 10 72 48 C 70 68 62 77 50 84"],
+  hand:     ["M 20 26 L 50 76 L 80 26", "M 50 26 L 50 76"],
+  tongue:   ["M 14 20 L 86 20 L 50 84 Z", "M 50 20 L 50 52"],
+  foot:     ["M 18 72 L 36 22 L 53 72 L 82 72"],
+  anger:    ["M 36 30 L 12 60 L 88 60", "M 64 60 L 86 36", "M 88 60 L 68 36"],
+  like:     ["M 36 30 L 12 60 L 88 60 L 70 42"],
+  hope:     ["M 36 30 L 12 60 L 76 60 L 76 30 L 88 42"],
+  fun:      ["M 36 30 L 12 60 L 88 60", "M 54 60 L 71 34 L 88 60"],
+  male:     ["M 58 12 L 30 36 C 56 36 72 52 60 76 C 50 92 28 88 30 72 C 32 58 54 58 56 76"],
+  good:     ["M 22 52 L 64 10 L 64 90 L 42 68 L 82 30"],
+  heavy:    ["M 50 12 L 50 76", "M 16 76 L 84 76", "M 50 76 L 68 54"],
+  power:    ["M 12 86 L 84 14 L 84 86", "M 52 46 L 52 86"],
+  relation: ["M 22 52 L 64 10 L 64 90", "M 38 74 L 88 74"],
+  active:   ["M 40 84 L 40 26 C 40 8 60 8 60 28 C 60 44 40 48 22 54"],
+  matter:   ["M 16 82 L 32 18 L 50 82 L 68 18 L 84 82"],
+  tool:     ["M 16 16 L 50 48 L 84 16", "M 50 48 L 50 90"],
+  question: ["M 14 18 L 50 82 L 86 18", "M 12 40 L 88 40"],
+  big:      ["M 14 16 L 86 16", "M 50 16 L 50 86"],
+  give:     ["M 16 16 L 84 16", "M 37 16 L 37 86", "M 63 16 L 63 86"],
+
+  up:       ["M 50 90 L 50 10", "M 12 50 L 50 10 L 88 50"],
+  right:    ["M 10 50 L 90 50", "M 50 12 L 90 50 L 50 88"],
+  move:     ["M 22 14 L 22 78 L 86 78"],
+  change:   ["M 50 8 L 50 92"],
+  boundary: ["M 10 50 L 90 50"],
+  circle:   ["M 50 14 A 36 36 0 1 1 49.9 14 Z"],
+
+  n0:       ["M 16 10 L 16 90 L 84 90 L 84 10"],
+  n1:       ["M 16 10 L 84 10 L 84 90 L 16 90 Z"],
+  n2:       ["M 16 10 L 84 10 L 84 90 L 16 90 Z", "M 50 10 L 50 90"],
+  n3:       ["M 16 10 L 84 10 L 84 90 L 16 90 Z", "M 38.7 10 L 38.7 90", "M 61.3 10 L 61.3 90"],
+  n4:       ["M 16 10 L 84 10 L 84 90 L 16 90 Z", "M 50 10 L 50 90", "M 16 50 L 84 50"],
+  n5:       ["M 16 10 L 16 90", "M 84 10 L 84 90", "M 16 50 L 84 50"],
+  n6:       ["M 16 90 L 16 10 L 84 10 L 84 90", "M 16 50 L 84 50"],
+  n7:       ["M 16 90 L 16 10 L 84 10 L 84 90", "M 16 50 L 84 50", "M 50 10 L 50 50"],
+  n8:       ["M 16 90 L 16 10 L 84 10 L 84 90", "M 16 50 L 84 50", "M 38.7 10 L 38.7 50", "M 61.3 10 L 61.3 50"],
+  n9:       ["M 16 90 L 16 10 L 84 10 L 84 90", "M 16 30 L 84 30", "M 16 50 L 84 50", "M 50 10 L 50 50"],
+
+  t_moment: ["M 50 10 L 50 90", "M 32 30 L 32 70", "M 68 30 L 68 70"],
+  t_2L:     ["M 38 10 L 38 90", "M 64 22 L 64 78"],
+  t_2R:     ["M 36 22 L 36 78", "M 62 10 L 62 90"],
+  t_3L:     ["M 28 10 L 28 90", "M 50 22 L 50 78", "M 72 34 L 72 66"],
+  t_3R:     ["M 28 34 L 28 66", "M 50 22 L 50 78", "M 72 10 L 72 90"],
+  t_dot2R:  ["M 36 32 L 36 68", "M 62 14 L 62 86"],
+  mutual_icon: ["M 10 18 L 10 90 L 82 90", "M 18 10 L 90 10 L 90 82"]
+};
+
+// 語幹・送り仮名マップ
+const STEM_MAP = {
+  sun:['日',''], moon:['夜',''], fire:['火',''], water:['水',''], grass:['草',''], stone:['石',''], wind:['風',''], earth:['土',''],
+  fun:['楽','しい'], lonely:['寂','しい'], like:['好','き'], dislike:['嫌','い'], hope:['望','む'], surprise:['驚','く'], anger:['怒','る'], fear:['恐','ろしい'],
+  good:['良','い'], bad:['悪','い'], heavy:['重','い'], light:['軽','い'], power:['強','い'], weak:['弱','い'],
+  big:['大','きい'], small:['小','さい'], give:['与','える'], receive:['受','け取る'], up:['高','い'], down:['低','い'],
+  c_sharp:['尖','った'], c_busy:['忙','しい'], c_wide:['広','い'], c_long:['長','い'], c_thick:['太','い'],
+  c_learn_word:['学習','する'], c_stay_act:['泊','まる'], c_hold:['持','つ'], c_grow:['育','つ'], c_age:['老','いる'],
+  c_create:['作','る'], c_touch_act:['触','る'], c_walk:['歩','く'], c_smell_act:['嗅','ぐ'], c_eat:['食','べる'],
+  c_speak:['話','す'], c_listen:['聞','く'], c_look:['見','る'], c_think:['考','える'], c_study:['学','ぶ'],
+  c_teach:['教','える'], c_gather:['集','まる'], c_hide:['隠','す'], c_same:['同','じ'], c_diff:['違','う'],
+  c_burn:['焼','く'], c_raw:['生',''], c_roll:['巻','く'],
+  c_smooth:['滑','らか'], c_rough:['粗','い'], c_soft:['柔','らかい'], c_hard:['硬','い'], c_pain:['痛','い'],
+  c_hot:['熱','い'], c_cold:['冷','たい'], c_spicy:['辛','い'], c_sour:['酸','っぱい'], c_salty:['しょ','っぱい'],
+  c_white:['白','い'], c_black:['黒','い'], c_green:['緑',''], c_blue:['青','い'], c_red:['赤','い'],
+  c_return:['戻','る'], c_open:['開','く'], c_close:['閉','じる'], c_help:['助','ける'],
+  c_run:['走','る'], c_fly:['飛','ぶ'], c_swim:['泳','ぐ'],
+  c_exit:['出','る'], c_enter:['入','る'], c_stand:['立','つ'], c_sit:['座','る'],
+  c_die:['死','ぬ'], c_live:['生','きる'], c_change_act:['変','わる'],
+  c_buy:['買','う'], c_sell:['売','る'], c_borrow:['借','りる'], c_lend:['貸','す'],
+  c_start:['始','める'], c_end:['終','わる'], c_know:['知','る'], c_forget:['忘','れる'],
+  c_feel:['思','う'], c_work:['働','く'], c_play:['遊','ぶ'], c_wait:['待','つ'],
+  c_choose:['選','ぶ'], c_explain:['伝','える'],
+  c_island:['島',''], c_sea:['海',''], c_sky:['空',''], c_cloud:['雲',''], c_snow:['雪',''], c_star:['星',''],
+  c_spring:['春',''], c_summer:['夏',''], c_autumn:['秋',''], c_winter:['冬',''],
+  c_room:['部屋',''], c_music:['音楽',''], c_food:['食品',''], c_tea:['茶',''], c_sake:['酒',''],
+  c_family:['家族',''], c_adult_male:['成人男性',''], c_adult_female:['成人女性',''],
+  c_father:['父',''], c_mother:['母',''], c_friend:['友達',''], c_lover:['恋人',''],
+  c_name:['名前',''], c_meaning:['意味',''], c_phone:['電話','']
+};
+
+const PAIRS = [
+  ['sun','太陽・昼・光・日・日曜','moon','月・夜・暗さ・月曜','自然・時間'],
+  ['fire','火・熱・火曜','water','水・液体・水曜','自然・時間'],
+  ['grass','草・植物・木曜','stone','石・固体・鉱物・金曜','自然・時間'],
+  ['wind','風・空気・気体','earth','土・地・地球・年・土曜','自然・時間'],
+  ['person','人','animal','動物・けもの','人・感覚'],
+  ['head','頭・思考・理性','heart','心・感情・主観','人・感覚'],
+  ['eye','目','color','色・視覚的対象','人・感覚'],
+  ['ear','耳','sound','音・聴覚的対象','人・感覚'],
+  ['mouth','口','word','言葉','人・感覚'],
+  ['tongue','舌','taste','味・味覚的対象','人・感覚'],
+  ['nose','鼻','smell','匂い・嗅覚的対象','人・感覚'],
+  ['hand','手','touch','触覚','人・感覚'],
+  ['foot','足','road','道','人・感覚'],
+  ['fun','楽しい・娯楽','lonely','寂しい','感情'],
+  ['like','好き・喜び・嬉しい','dislike','嫌い・不快','感情'],
+  ['hope','期待・希望','surprise','驚き・意外','感情'],
+  ['anger','怒り・攻撃性','fear','恐怖','感情'],
+  ['male','男性・男性的','female','女性・女性的','性質・概念'],
+  ['good','良い・適切・肯定','bad','悪い・間違い・否定','性質・概念'],
+  ['heavy','重い・重要','light','軽い・些細','性質・概念'],
+  ['power','力・強さ・能力','weak','弱さ・非力','性質・概念'],
+  ['relation','関係・つながり・一緒に','free','無関係・孤立・自由','性質・概念'],
+  ['active','活動的・生きている','rest','休息・死','性質・概念'],
+  ['matter','物質・もの・素材','concept','概念・情報・事象','性質・概念'],
+  ['tool','道具・手段・人工物','nature','自然物','性質・概念'],
+  ['question','疑問・未知・違和感','answer','解答・既知・理解','性質・概念'],
+  ['big','大きい・多い・拡大','small','小さい・少ない・縮小','性質・概念'],
+  ['give','与える・出す・外へ','receive','受け取る・入れる・容器','性質・概念'],
+  ['up','上・高い','down','下・低い','方位・数・機能'],
+  ['right','右','left','左','方位・数・機能'],
+  ['move','動き（∟）','reverse','逆（﹁）','方位・数・機能'],
+  ['n0','0','all','全て','方位・数・機能']
+];
+
+const SINGLES = [
+  ['change','変化（｜）','方位・数・機能'], ['boundary','境界・区切り（─）','方位・数・機能'],
+  ['circle','円・繰り返し・自身','方位・数・機能'],
+  ['n1','1','方位・数・機能'], ['n2','2','方位・数・機能'], ['n3','3','方位・数・機能'],
+  ['n4','4','方位・数・機能'], ['n5','5','方位・数・機能'], ['n6','6','方位・数・機能'],
+  ['n7','7','方位・数・機能'], ['n8','8','方位・数・機能'], ['n9','9','方位・数・機能'],
+  ['t_2L','変化2本(長短)','方位・数・機能'], ['t_2R','変化2本(短長)','方位・数・機能'],
+  ['t_3L','変化3本(長中短)','方位・数・機能'], ['t_3R','変化3本(短中長)','方位・数・機能']
+];
+
+const PAIR_MAP = {};
+PAIRS.forEach(([a, _am, b]) => { PAIR_MAP[b] = a; });
+
+function withStem(obj) {
+  const st = STEM_MAP[obj.id];
+  if (st) { obj.stem = st[0]; obj.okuri = st[1]; }
+  return obj;
+}
+
+function buildRadicalsDict() {
+  const list = [];
+  PAIRS.forEach(([a, am, b, bm, cat]) => {
+    list.push(withStem({ id: a, meaning: am, category: cat, type: '部首', layout: 'single', parts: [{ id: a, rot: 0 }], mods: {} }));
+    list.push(withStem({ id: b, meaning: bm, category: cat, type: '部首', layout: 'single', parts: [{ id: b, rot: 0 }], mods: {} }));
+  });
+  SINGLES.forEach(([id, m, cat]) => {
+    list.push(withStem({ id, meaning: m, category: cat, type: '部首', layout: 'single', parts: [{ id, rot: 0 }], mods: {} }));
+  });
+  return list;
+}
+
+const C = (id, meaning, category, layout, parts, mods = {}) => withStem({
+  id, meaning, category, type: '文字', layout,
+  parts: parts.map(p => typeof p === 'string' ? { id: p, rot: 0 } : p),
+  mods
+});
+
+const DEFAULT_CHARS = [
+  C('c_eternal','不変・永遠・続ける・保つ','自然・時間','single',['change'],{reverse:true}),
+  C('c_cont','連続的','性質・概念','single',['boundary'],{reverse:true}),
+  C('c_sharp','角・尖った','性質・概念','single',['circle'],{reverse:true}),
+  C('c_multi','複数','方位・数・機能','single',['n1'],{reverse:true}),
+  C('c_half','半分','方位・数・機能','single',['n2'],{reverse:true}),
+  C('c_10','10','方位・数・機能','tb',['n1','n0']),
+  C('c_10_rev','10分の1・割','方位・数・機能','tb',['n1','n0'],{reverse:true}),
+  C('c_100','100','方位・数・機能','tb',['n0','n0']),
+  C('c_100_rev','100分の1・分・%','方位・数・機能','tb',['n0','n0'],{reverse:true}),
+  C('c_time','時間','自然・時間','lr',['change','change']),
+  C('c_moment','瞬間','自然・時間','single',['t_moment']),
+  C('c_free_time','暇','自然・時間','single',['n0'],{timeL:true,timeR:true}),
+  C('c_busy','忙しい','自然・時間','single',['all'],{timeL:true,timeR:true}),
+  C('c_now','現在','自然・時間','single',['n1'],{timeL:true,timeR:true}),
+  C('c_again','再び','自然・時間','single',['n2'],{timeL:true,timeR:true}),
+  C('c_front','前・手前','自然・時間','lr',['n1','change']),
+  C('c_back','後・奥','自然・時間','lr',['change','n1']),
+  C('c_past','過去','自然・時間','lr',['n1','t_2L']),
+  C('c_future','未来','自然・時間','lr',['t_2R','n1']),
+  C('c_first','最初','自然・時間','lr',['n1','t_3L']),
+  C('c_last','最後','自然・時間','lr',['t_3R','n1']),
+
+  C('c_place','場所','方位・数・機能','tb',['wind','earth']),
+  C('c_edge','端','方位・数・機能','single',[{id:'t_moment',rot:90}]),
+  C('c_point','点','方位・数・機能','single',['n0'],{boundH:true}),
+  C('c_line','線','方位・数・機能','single',['n1'],{boundH:true}),
+  C('c_plane','面','方位・数・機能','single',['n2'],{boundH:true}),
+  C('c_space','空間','方位・数・機能','single',['n3'],{boundH:true}),
+  C('c_east','東','方位・数・機能','tb',['sun','up']),
+  C('c_west','西','方位・数・機能','tb',['sun','down']),
+  C('c_south','南','方位・数・機能','tb',['sun','right']),
+  C('c_north','北','方位・数・機能','tb',['sun','left']),
+  C('c_battle','戦い','動作・思考','tb',['anger','power']),
+  C('c_win','勝ち','動作・思考','a_pipe_b',['c_battle','good']),
+  C('c_lose','負け','動作・思考','a_pipe_b',['c_battle','bad']),
+  C('c_teach','教える','動作・思考','tb',['concept','give']),
+  C('c_learn_word','学習する','動作・思考','tb',['concept','receive']),
+  C('c_furnace','炉','生活・道具','single',['fire'],{boundH:true}),
+  C('c_core','中心・核','方位・数・機能','lr',['c_time','c_line']),
+  C('c_gather','集まる','動作・思考','tb',['big','receive']),
+  C('c_limit','限定する','性質・概念','tb',['good','small']),
+  C('c_depend','依存','性質・概念','tb',['heavy','relation']),
+  C('c_sign','兆候・きっかけ','性質・概念','lr',['concept','t_3L']),
+  C('c_trace','痕跡・証拠','性質・概念','lr',['t_3R','concept']),
+  C('c_prophecy','予言','性質・概念','lr',['t_2R','concept']),
+  C('c_history','歴史・記録・経験','性質・概念','lr',['concept','t_2L']),
+  C('c_conclusion','結論','性質・概念','lr',['change','concept']),
+  C('c_premise','前提','性質・概念','lr',['concept','change']),
+  C('c_big_size','大きい（空間）','方位・数・機能','lr',['c_space','big']),
+  C('c_wide','広い','方位・数・機能','lr',['c_plane','big']),
+  C('c_long','長い','方位・数・機能','lr',['c_line','big']),
+  C('c_thick','太い','方位・数・機能','lr',['c_point','big']),
+
+  C('c_wheel','車輪','生活・道具','single',['foot'],{circle:true}),
+  C('c_car','車','生活・道具','single',['c_wheel'],{move:true}),
+  C('c_adult','大人','人・感覚','tb',['big','person']),
+  C('c_child','子ども','人・感覚','tb',['small','person']),
+  C('c_jewel','宝石','生活・道具','single',['stone'],{circle:true}),
+  C('c_school','学校','生活・道具','single',['c_learn_word'],{boundH:true}),
+  C('c_sleep','睡眠・寝る・眠る','人・感覚','tb',['head','rest']),
+  C('c_stay_act','泊まる','生活・道具','tb',['person','rest']),
+  C('c_stay','宿・旅館','生活・道具','tb',['person','rest'],{boundH:true}),
+  C('c_hold','持つ','動作・思考','tb',['receive','hand']),
+  C('c_tomorrow','明日','自然・時間','lr',['t_2R','sun']),
+  C('c_yesterday','昨日','自然・時間','lr',['sun','t_2L']),
+  C('c_today','今日','自然・時間','single',['sun'],{timeL:true,timeR:true}),
+  C('c_dog','犬','自然・時間','tb_r',['person','relation','animal']),
+  C('c_insect','虫','自然・時間','lr',['c_point','animal']),
+  C('c_fish','魚','自然・時間','tb',['water','animal']),
+  C('c_shell','貝','自然・時間','tb',['receive','animal']),
+  C('c_crust','甲殻類','自然・時間','tb',['stone','animal']),
+  C('c_bird','鳥','自然・時間','tb',['wind','animal']),
+  C('c_cat','猫','自然・時間','tb',['moon','animal']),
+  C('c_tree','木','自然・時間','tb',['up','grass']),
+  C('c_mountain','山','自然・時間','tb',['up','earth']),
+  C('c_house','家','生活・道具','single',['person'],{boundH:true}),
+  C('c_char','文字・記号','動作・思考','tb',['eye','word']),
+  C('c_roll','回転・巻く','動作・思考','single',['circle'],{move:true}),
+  C('c_pc','計算機・コンピューター','生活・道具','tb',['head','tool']),
+  C('c_weather','天気','自然・時間','tb',['wind','up']),
+  C('c_rain','雨','自然・時間','tb',['wind','water']),
+  C('c_wing','羽・翼','自然・時間','lr',['c_bird','hand']),
+  C('c_health','健康','人・感覚','tb',['good','active']),
+  C('c_grow','成長する','人・感覚','tb',['active','big']),
+  C('c_age','衰える・老いる','人・感覚','tb',['active','small']),
+  C('c_spread','普及・証明されている','動作・思考','tb',['concept','answer']),
+  C('c_weapon','武器','生活・道具','tb',['anger','tool']),
+  C('c_around','周囲','方位・数・機能','single',['give'],{circle:true}),
+  C('c_cycle','周期・季節','自然・時間','single',['circle'],{timeL:true,timeR:true}),
+  C('c_dream','夢','人・感覚','tb',['moon','eye']),
+  C('c_destroy','破壊','動作・思考','a_pipe_b',['matter','n0']),
+  C('c_create','創造・作る','動作・思考','a_pipe_b',['concept','matter']),
+  C('c_ask','疑問・質問','動作・思考','tb',['question','mouth']),
+  C('c_reply','解答・答え','動作・思考','tb',['question','mouth'],{reverse:true}),
+  C('c_touch_act','触る・操作・使う・使用','動作・思考','single',['hand'],{move:true}),
+  C('c_walk','歩く・移動・行く・来る・向かう','動作・思考','single',['foot'],{move:true}),
+  C('c_smell_act','嗅ぐ・香る','動作・思考','single',['nose'],{move:true}),
+
+  C('c_eat','飲食する・味わう','動作・思考','single',['tongue'],{move:true}),
+  C('c_speak','話す','動作・思考','single',['mouth'],{move:true}),
+  C('c_listen','聞く','動作・思考','single',['ear'],{move:true}),
+  C('c_look','見る','動作・思考','single',['eye'],{move:true}),
+  C('c_think','考える','動作・思考','single',['head'],{move:true}),
+  C('c_convince','多分・納得','動作・思考','tb',['heart','answer']),
+  C('c_study','学ぶ','動作・思考','a_pipe_b',['question','answer']),
+  C('c_bamboo','竹','自然・時間','lr',['c_pipe','grass']),
+  C('c_pipe','管・筒','生活・道具','single',['c_line'],{circle:true}),
+  C('c_whale','鯨','自然・時間','l_tb',['big','water','animal']),
+  C('c_vege','野菜','自然・時間','tb',['tongue','grass']),
+  C('c_vege_place','畑','自然・時間','tb',['tongue','grass'],{boundH:true}),
+  C('c_paddy','水田','自然・時間','lr',['water','c_vege_place']),
+  C('c_flower','花','自然・時間','tb',['color','grass']),
+  C('c_forest','森','自然・時間','tb',['up','grass'],{boundH:true}),
+  C('c_smooth','滑らか・サラサラした','触覚・味覚','tb',['wind','touch']),
+  C('c_rough','粗い・ザラザラした','触覚・味覚','tb',['wind','touch'],{reverse:true}),
+  C('c_soft','柔らかい','触覚・味覚','tb',['stone','touch'],{reverse:true}),
+  C('c_hard','硬い','触覚・味覚','tb',['stone','touch']),
+  C('c_pain','痛い','触覚・味覚','tb',['bad','touch']),
+  C('c_press','圧力・圧迫','触覚・味覚','tb',['heavy','touch']),
+  C('c_hot','熱い','触覚・味覚','tb',['fire','touch']),
+  C('c_cold','冷たい','触覚・味覚','tb',['fire','touch'],{reverse:true}),
+  C('c_umami','旨み','触覚・味覚','tb',['good','taste']),
+  C('c_spicy','辛い','触覚・味覚','tb',['fire','taste']),
+  C('c_gentle_taste','優しい味・落ち着く味','触覚・味覚','tb',['fire','taste'],{reverse:true}),
+  C('c_sour','酸っぱい','触覚・味覚','tb',['question','taste']),
+  C('c_salty','しょっぱい・塩味','触覚・味覚','tb',['stone','taste']),
+
+  C('c_white','白','色','tb',['sun','color']),
+  C('c_black','黒','色','tb',['moon','color']),
+  C('c_green','緑','色','tb',['grass','color']),
+  C('c_blue','青','色','tb',['water','color']),
+  C('c_red','赤','色','tb',['fire','color']),
+  C('c_pink','桃色','色','lr_b',['sun','fire','color']),
+  C('c_brown','茶色','色','lr_b',['moon','fire','color']),
+  C('c_lightblue','水色','色','lr_b',['sun','water','color']),
+  C('c_navy','紺色','色','lr_b',['moon','water','color']),
+  C('c_gray','灰色','色','lr_b',['sun','moon','color']),
+  C('c_yellow','黄色','色','lr_b',['fire','grass','color']),
+  C('c_purple','紫色','色','lr_b',['fire','water','color']),
+  C('c_i','私','人・感覚','tb',['n1','person']),
+  C('c_you','あなた','人・感覚','tb',['n2','person']),
+  C('c_they','彼・彼女','人・感覚','tb',['n3','person']),
+  C('c_king','王','人・感覚','tb',['c_1st','person']),
+  C('c_magma','溶岩・マグマ','自然・時間','tb',['fire','water']),
+  C('c_steam','蒸気','自然・時間','tb',['water','wind']),
+  C('c_ice','氷','自然・時間','tb',['water','stone']),
+  C('c_hotwater','お湯','自然・時間','tb_r',['fire','touch','water']),
+  C('c_burn','燃やす・焼く','生活・道具','tb',['fire','give']),
+  C('c_raw','焼かずに・生で','生活・道具','tb',['fire','give'],{reverse:true}),
+  C('c_thunder','電気・雷','自然・時間','single',['fire'],{move:true}),
+  C('c_river','川','自然・時間','single',['water'],{move:true}),
+  C('c_thread','糸','生活・道具','lr',['grass','c_line']),
+  C('c_1st','最も・1番目の','方位・数・機能','single',['n1'],{square:true}),
+  C('c_2nd','次の・2番目の','方位・数・機能','single',['n2'],{square:true}),
+  C('c_order','順序・順番','方位・数・機能','single',['c_number'],{square:true}),
+  C('c_diff_calc','微分','数学','single',['small'],{boundH:true}),
+
+  C('c_integ','積分','数学','single',['big'],{boundH:true}),
+  C('c_dim','次元','数学','single',['c_number'],{boundH:true}),
+  C('c_mul','かける・かけ算','数学','single',['big'],{circle:true}),
+  C('c_div','割る・割り算','数学','single',['big'],{circle:true,reverse:true}),
+  C('c_pow','累乗','数学','single',['big'],{circle2:true}),
+  C('c_log','対数','数学','single',['big'],{circle2:true,reverse:true}),
+  C('c_number','数','方位・数・機能','tb',['n1','c_multi']),
+  C('c_habit','習慣','性質・概念','single',['concept'],{circle:true}),
+  C('c_hide','隠す','動作・思考','a_pipe_b',['matter','question']),
+  C('c_secret','秘密','性質・概念','a_pipe_b',['concept','question']),
+  C('c_same','同じ','性質・概念','a_pipe_b',['n1','n1']),
+  C('c_diff','違う','性質・概念','a_pipe_b',['n1','n1'],{reverse:true}),
+  C('c_how','どのように','疑問詞','lr',['change','question']),
+  C('c_why','なぜ','疑問詞','lr',['question','change']),
+  C('c_when','いつ','疑問詞','single',['question'],{timeL:true,timeR:true}),
+  C('c_where','どこ','疑問詞','single',['question'],{boundH:true}),
+  C('c_what','何','疑問詞','tb',['question','matter']),
+  C('c_who','誰','疑問詞','tb',['question','person']),
+  C('c_plan','計画・意図','性質・概念','t_lr',['head','t_dot2R','concept']),
+  C('c_chance','偶然','性質・概念','t_lr',['head','t_dot2R','concept'],{reverse:true}),
+  C('c_people','大衆・人々','人・感覚','tb',['c_multi','person']),
+  C('c_politics','政治','性質・概念','a_pipe_b',['c_people','good']),
+  C('c_right_law','権利','性質・概念','tb_r',['good','concept','power']),
+  C('c_eval','評価','性質・概念','tb',['good','bad']),
+  C('c_reality','現実','自然・時間','tb',['sun','eye']),
+  C('c_possible','可能','性質・概念','tb',['head','good']),
+
+  C('c_anxious','不安・心配','感情','tb',['hope','fear']),
+  C('c_respect','服従・尊敬・恐縮','感情','tb',['like','fear']),
+  C('c_shame','恥・屈辱','感情','tb',['dislike','fear']),
+  C('c_pride','自尊心・誇り','感情','tb',['like','anger']),
+  C('c_fight_spirit','闘争心・挑戦的','感情','tb',['hope','anger']),
+  C('c_dominate','優越感・支配','感情','tb',['fun','anger']),
+  C('c_exam','試験','動作・思考','a_pipe_b',['power','answer']),
+  C('c_evening','夕方','自然・時間','a_pipe_b',['sun','moon']),
+  C('c_morning','朝','自然・時間','a_pipe_b',['moon','sun']),
+  // --- PDF 全文字補完分 (43文字) ---
+  // Page 7
+  C('c_casual','率直に・軽い気持ちで・軽率に','性質・概念','tb',['light','heart']),
+  C('c_easy','簡単・易しい・洗練された','性質・概念','tb',['head','good']),
+  C('c_difficult','難しい・複雑','性質・概念','tb',['head','bad']),
+  C('c_week','週','自然・時間','a_pipe_b',['sun','earth']),
+  C('c_belly','腹','人・感覚','tb',['tongue','receive']),
+  C('c_bacteria','菌','自然・時間','tb',['small','animal']),
+  C('c_ferment','発酵・腐敗','自然・時間','tb',['small','animal'],{move:true}),
+
+  // Page 8
+  C('c_sew','縫う','生活・道具','a_pipe_b',['c_line','c_plane']),
+  C('c_paper','紙・メモ','生活・道具','tb',['concept','grass']),
+  C('c_train','鍛える・頑張る','動作・思考','tb',['power','big']),
+  C('c_write','書く','動作・思考','tb',['hand','concept']),
+  C('c_evaporate','蒸発','自然・時間','a_pipe_b',['water','wind']),
+  C('c_correct','正しい','性質・概念','tb',['head','good']),
+  C('c_peace','平和','性質・概念','tb',['anger','power'],{reverse:true}),
+  C('c_law','法律・規則・方法','性質・概念','tb',['good','concept']),
+
+  // Page 9
+  C('c_wear','着る・身につける','動作・思考','tb',['receive','relation']),
+  C('c_fox','狐','自然・時間','tb',['head','animal']),
+  C('c_noodle','麺','触覚・味覚','lr',['tongue','c_line']),
+  C('c_bitter','苦い','触覚・味覚','tb',['question','taste'],{reverse:true}),
+
+  // Page 10
+  C('c_sweet','甘い','触覚・味覚','tb',['stone','taste'],{reverse:true}),
+
+  // Page 11
+  C('c_tradition','伝統','性質・概念','tb',['c_eternal','concept']),
+  C('c_compare','比較','動作・思考','tb',['c_diff','head']),
+  C('c_money','お金','生活・道具','tb',['good','stone']),
+  C('c_mutual','相互に・互いに・やりとり','性質・概念','single',['mutual_icon']),
+  C('c_certain','必ず・必然・守る','性質・概念','tb',['c_eternal','good']),
+
+  // Page 12 (感情 18文字)
+  C('c_guilt','罪悪感・罪','感情','tb',['fun','fear']),
+  C('c_jealousy','嫉妬','感情','tb',['anger','lonely']),
+  C('c_pessimistic','悲観的','感情','tb',['hope','lonely']),
+  C('c_melancholy','感傷・哀愁','感情','tb',['like','lonely']),
+  C('c_hatred','憎しみ・憎悪','感情','tb',['anger','surprise']),
+  C('c_excitement','興奮・歓喜','感情','tb',['fun','surprise']),
+  C('c_curiosity','好奇心・探究心','感情','tb',['like','surprise']),
+  C('c_contempt','軽蔑・見下す・侮る','感情','tb',['anger','dislike']),
+  C('c_immoral','不健全・不謹慎・背徳感','感情','tb',['fun','dislike']),
+  C('c_sarcasm','皮肉','感情','tb',['hope','dislike']),
+  C('c_awe','畏怖・圧倒','感情','tb',['surprise','fear']),
+  C('c_disappoint','失望・落胆・がっかり','感情','tb',['surprise','lonely']),
+  C('c_dissatisfied','不満・不信感','感情','tb',['surprise','dislike']),
+  C('c_despair','絶望・無力感','感情','tb',['lonely','fear']),
+  C('c_regret','後悔・反省','感情','tb',['lonely','dislike']),
+  C('c_optimistic','楽観的・わくわく','感情','tb',['hope','fun']),
+  C('c_love','愛','感情','tb',['fun','like']),
+  C('c_destiny','運命','感情','tb',['hope','like']),
+  // --- 日常語彙拡張（∟＋﹁同時使用なし） ---
+  // 動詞・動作
+  C('c_return','戻る・帰る','動作・思考','single',['foot'],{reverse:true}),
+  C('c_open','開く','動作・思考','single',['c_place'],{move:true}),
+  C('c_close','閉じる','動作・思考','single',['c_place'],{reverse:true}),
+  C('c_help','助ける','動作・思考','a_pipe_b',['bad','good']),
+  C('c_run','走る・駆ける・急ぐ','動作・思考','tb',['power','c_walk']),
+  C('c_fly','飛ぶ','動作・思考','tb',['wind','c_walk']),
+  C('c_swim','泳ぐ','動作・思考','tb',['water','c_walk']),
+  C('c_exit','出る・発つ','動作・思考','single',['give'],{move:true}),
+  C('c_enter','入る','動作・思考','single',['receive'],{move:true}),
+  C('c_stand','立つ・起きる','動作・思考','single',['up'],{move:true}),
+  C('c_sit','座る','動作・思考','single',['down'],{move:true}),
+  C('c_die','死ぬ・消える','動作・思考','single',['rest'],{move:true}),
+  C('c_live','生きる・暮らす','動作・思考','single',['active'],{move:true}),
+  C('c_change_act','変わる・変化する','動作・思考','single',['change'],{move:true}),
+  C('c_buy','買う・払う','動作・思考','tb',['c_money','give']),
+  C('c_sell','売る','動作・思考','tb',['c_money','receive']),
+  C('c_borrow','借りる','動作・思考','tb',['c_mutual','receive']),
+  C('c_lend','貸す','動作・思考','tb',['c_mutual','give']),
+  C('c_start','始める','動作・思考','single',['c_first'],{move:true}),
+  C('c_end','終わる','動作・思考','single',['c_last'],{move:true}),
+  C('c_know','知る・覚える','動作・思考','single',['answer'],{move:true}),
+  C('c_forget','忘れる','動作・思考','single',['answer'],{reverse:true}),
+  C('c_feel','思う・感じる','動作・思考','single',['heart'],{move:true}),
+  C('c_work','働く・仕事・努める','動作・思考','tb',['hand','power']),
+  C('c_play','遊ぶ','動作・思考','single',['fun'],{move:true}),
+  C('c_wait','待つ','動作・思考','tb',['c_time','rest']),
+  C('c_choose','選ぶ・決める','動作・思考','tb',['head','c_1st']),
+  C('c_explain','伝える・説明','動作・思考','tb',['word','give']),
+
+  // 自然・季節
+  C('c_island','島','自然・時間','tb',['free','c_mountain']),
+  C('c_sea','海・湖・池','自然・時間','single',['water'],{boundH:true}),
+  C('c_sky','空','自然・時間','single',['wind'],{boundH:true}),
+  C('c_cloud','雲','自然・時間','tb',['water','up']),
+  C('c_snow','雪','自然・時間','tb',['wind','c_ice']),
+  C('c_star','星','自然・時間','tb',['small','moon']),
+  C('c_spring','春','自然・時間','lr',['c_hot','change']),
+  C('c_summer','夏','自然・時間','single',['c_hot'],{timeL:true,timeR:true}),
+  C('c_autumn','秋','自然・時間','lr',['c_cold','change']),
+  C('c_winter','冬','自然・時間','single',['c_cold'],{timeL:true,timeR:true}),
+
+  // 生活・食べ物・人間関係・概念
+  C('c_room','部屋・室','生活・道具','tb',['free','c_place']),
+  C('c_music','音楽・歌・曲','生活・道具','tb',['sound','fun']),
+  C('c_food','食品・料理・飯','触覚・味覚','tb',['c_eat','matter']),
+  C('c_tea','茶','触覚・味覚','tb',['grass','water']),
+  C('c_sake','酒','触覚・味覚','tb',['c_ferment','water']),
+  C('c_family','家族','人・感覚','tb',['relation','person']),
+  C('c_adult_male','成人男性','人・感覚','tb',['big','male']),
+  C('c_adult_female','成人女性','人・感覚','tb',['big','female']),
+  C('c_father','父','人・感覚','tb',['relation','c_adult_male']),
+  C('c_mother','母','人・感覚','tb',['relation','c_adult_female']),
+  C('c_friend','友達','人・感覚','tb',['like','person']),
+  C('c_lover','恋人','人・感覚','tb',['c_love','person']),
+  C('c_name','名前・名','性質・概念','tb',['person','word']),
+  C('c_meaning','意味・内容','性質・概念','tb',['word','concept']),
+  C('c_phone','電話・連絡','生活・道具','tb',['c_speak','tool'])
+];
+
+// =========================================================
+// 2. SVG レンダリングエンジン（「複数」「順序」「次元」余裕改善版）
+// =========================================================
+const STORAGE_KEY = 'gyunno_studio_v8_dict';
+let DICT = [];
+
+function loadDict() {
+  try {
+    const emb = JSON.parse(document.getElementById('embedded-app-data').textContent || '[]');
+    const loc = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (loc && Array.isArray(loc) && loc.length) { DICT = loc; return; }
+    if (emb && Array.isArray(emb) && emb.length) { DICT = emb; return; }
+  } catch (e) {}
+  DICT = [...buildRadicalsDict(), ...JSON.parse(JSON.stringify(DEFAULT_CHARS))];
+}
+function saveDict() { localStorage.setItem(STORAGE_KEY, JSON.stringify(DICT)); }
+
+function findGlyphByKey(key) {
+  const k = key.trim();
+  return DICT.find(g => g.id === k)
+    || DICT.find(g => g.stem && g.stem === k)
+    || DICT.find(g => g.meaning === k)
+    || DICT.find(g => g.meaning.split('・').includes(k))
+    || DICT.find(g => g.meaning.includes(k));
+}
+
+function resolveBasePaths(id) {
+  if (BASE_RADICALS[id]) return { paths: BASE_RADICALS[id], autoRot: 0 };
+  if (PAIR_MAP[id] && BASE_RADICALS[PAIR_MAP[id]]) return { paths: BASE_RADICALS[PAIR_MAP[id]], autoRot: 180 };
+  return null;
+}
+
+function fitBoxRatio(box, id) {
+  const stretchIds = ['change','boundary','t_moment','t_2L','t_2R','t_3L','t_3R','t_dot2R'];
+  if (stretchIds.includes(id)) return box;
+  const maxRatio = 1.42;
+  let { x, y, w, h } = box;
+  if (w / h > maxRatio) {
+    const nw = h * maxRatio;
+    x += (w - nw) / 2;
+    w = nw;
+  } else if (h / w > maxRatio) {
+    const nh = w * maxRatio;
+    y += (h - nh) / 2;
+    h = nh;
+  }
+  return { x, y, w, h };
+}
+
+function withoutMod(item, key) {
+  if (!item || typeof item === 'string' || !item.mods || !item.mods[key]) return item;
+  const mods = { ...item.mods };
+  delete mods[key];
+  return { ...item, mods };
+}
+
+function hasSharedTimeBar(a, b) {
+  return !!((a && a.mods && a.mods.timeR) || (b && b.mods && b.mods.timeL));
+}
+
+function hasActiveMods(mods) {
+  return !!(mods && Object.values(mods).some(Boolean));
+}
+
+function applyModsToBox(mods, box, color, sw) {
+  let modSvg = '';
+  let b = { ...box };
+  const st = `fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"`;
+  if (!mods) return { modSvg, box: b };
+
+  if (mods.reverse && mods.move) {
+    const sx = b.w / 100, sy = b.h / 100;
+    modSvg += `<path d="M ${b.x + 18*sx} ${b.y + 6*sy} L ${b.x + 94*sx} ${b.y + 6*sy} L ${b.x + 94*sx} ${b.y + 82*sy}" ${st}/>`;
+    modSvg += `<path d="M ${b.x + 6*sx} ${b.y + 18*sy} L ${b.x + 6*sx} ${b.y + 94*sy} L ${b.x + 82*sx} ${b.y + 94*sy}" ${st}/>`;
+    b = { x: b.x + 18*sx, y: b.y + 18*sy, w: 64*sx, h: 64*sy };
+  } else {
+    if (mods.reverse) {
+      const sx = b.w / 100, sy = b.h / 100;
+      modSvg += `<path d="M ${b.x + 4*sx} ${b.y + 4*sy} L ${b.x + 96*sx} ${b.y + 4*sy} L ${b.x + 96*sx} ${b.y + 96*sy}" ${st}/>`;
+      b = { x: b.x + 2*sx, y: b.y + 22*sy, w: 72*sx, h: 72*sy };
+    }
+    if (mods.move) {
+      const sx = b.w / 100, sy = b.h / 100;
+      modSvg += `<path d="M ${b.x + 6*sx} ${b.y + 6*sy} L ${b.x + 6*sx} ${b.y + 94*sy} L ${b.x + 94*sx} ${b.y + 94*sy}" ${st}/>`;
+      b = { x: b.x + 18*sx, y: b.y, w: b.w - 18*sx, h: b.h - 18*sy };
+    }
+  }
+  if (mods.circle) {
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2, r = Math.min(b.w, b.h) * 0.48;
+    modSvg += `<circle cx="${cx}" cy="${cy}" r="${r}" ${st}/>`;
+    const inset = r * 0.34;
+    b = { x: cx - r + inset, y: cy - r + inset, w: (r - inset) * 2, h: (r - inset) * 2 };
+  }
+  if (mods.circle2) {
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2, r1 = Math.min(b.w, b.h) * 0.48, r2 = r1 * 0.78;
+    modSvg += `<circle cx="${cx}" cy="${cy}" r="${r1}" ${st}/><circle cx="${cx}" cy="${cy}" r="${r2}" ${st}/>`;
+    const inset = r2 * 0.34;
+    b = { x: cx - r2 + inset, y: cy - r2 + inset, w: (r2 - inset) * 2, h: (r2 - inset) * 2 };
+  }
+  if (mods.square) {
+    const px = Math.min(b.w, b.h) * 0.11;
+    modSvg += `<rect x="${b.x+2}" y="${b.y+2}" width="${Math.max(1,b.w-4)}" height="${Math.max(1,b.h-4)}" ${st}/>`;
+    b = { x: b.x + px, y: b.y + px, w: Math.max(1, b.w - px*2), h: Math.max(1, b.h - px*2) };
+  }
+  if (mods.boundH) {
+    const py = Math.min(b.h, 100) * 0.12;
+    modSvg += `<path d="M ${b.x+2} ${b.y+4} L ${b.x+b.w-2} ${b.y+4} M ${b.x+2} ${b.y+b.h-4} L ${b.x+b.w-2} ${b.y+b.h-4}" ${st}/>`;
+    b = { x: b.x + 2, y: b.y + py, w: Math.max(1, b.w - 4), h: Math.max(1, b.h - py*2) };
+  }
+  if (mods.timeL) {
+    const off = Math.min(b.w * 0.10, 8);
+    const lx = b.x + off;
+    modSvg += `<path d="M ${lx} ${b.y+4} L ${lx} ${b.y+b.h-4}" ${st}/>`;
+    b = { x: lx + off, y: b.y, w: Math.max(1, b.w - off*2), h: b.h };
+  }
+  if (mods.timeR) {
+    const off = Math.min(b.w * 0.10, 8);
+    const rx = b.x + b.w - off;
+    modSvg += `<path d="M ${rx} ${b.y+4} L ${rx} ${b.y+b.h-4}" ${st}/>`;
+    b = { x: b.x, y: b.y, w: Math.max(1, b.w - off*2), h: b.h };
+  }
+  return { modSvg, box: b };
+}
+
+function renderInnerItem(item, box, color, sw, parentLayout) {
+  if (!item) return '';
+  if (typeof item === 'string') item = { id: item, rot: 0 };
+
+  let innerPrefix = '';
+  let fTarget = box;
+  if (hasActiveMods(item.mods)) {
+    const res = applyModsToBox(item.mods, box, color, sw);
+    innerPrefix = res.modSvg;
+    fTarget = res.box;
+  }
+
+  const base = resolveBasePaths(item.id);
+  if (base) {
+    let paths = base.paths;
+    if (item.id === 'boundary' && parentLayout === 'single') paths = ["M 24 50 L 76 50"];
+    const fBox = fitBoxRatio(fTarget, item.id);
+    const totalRot = ((item.rot || 0) + base.autoRot) % 360;
+    const sx = fBox.w / 100, sy = fBox.h / 100;
+    const rot = totalRot ? ` rotate(${totalRot} 50 50)` : '';
+    const els = paths.map(d => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('');
+    return innerPrefix + `<g transform="translate(${fBox.x} ${fBox.y}) scale(${sx} ${sy})${rot}">${els}</g>`;
+  }
+
+  const sub = DICT.find(g => g.id === item.id);
+  if (sub && sub.layout) {
+    const keepBox = sub.mods && (sub.mods.boundH || sub.mods.circle || sub.mods.square || sub.mods.reverse);
+    const fBox = keepBox ? fTarget : fitBoxRatio(fTarget, item.id);
+    const sx = fBox.w / 100, sy = fBox.h / 100;
+    const rot = item.rot ? ` rotate(${item.rot} 50 50)` : '';
+    return innerPrefix + `<g transform="translate(${fBox.x} ${fBox.y}) scale(${sx} ${sy})${rot}">${renderGlyphCore(sub, color, sw)}</g>`;
+  }
+  return innerPrefix;
+}
+
+function getItemComplexity(item) {
+  if (!item) return 0;
+  const id = typeof item === 'string' ? item : item.id;
+  if (BASE_RADICALS[id] || (PAIR_MAP[id] && BASE_RADICALS[PAIR_MAP[id]])) return 1;
+  const sub = DICT.find(g => g.id === id);
+  if (!sub) return 1;
+  let score = 0;
+  (sub.parts || []).forEach(p => { score += getItemComplexity(p); });
+  const mods = sub.mods || {};
+  if (mods.boundH || mods.circle || mods.circle2 || mods.square || mods.reverse || mods.move || mods.timeL || mods.timeR) score += 0.6;
+  return Math.max(1, score);
+}
+
+function getSplitRatio(a, b) {
+  const c0 = getItemComplexity(a);
+  const c1 = getItemComplexity(b);
+  if (c1 >= c0 + 1.0) return 0.36;
+  if (c0 >= c1 + 1.0) return 0.64;
+  return 0.5;
+}
+
+function renderGlyphCore(glyph, color = 'currentColor', sw = 1.4) {
+  if (!glyph) return '';
+  const mods = glyph.mods || {};
+  const st = `fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"`;
+  const wRes = applyModsToBox(mods, { x: 4, y: 4, w: 92, h: 92 }, color, sw);
+  const modSvg = wRes.modSvg;
+  const box = wRes.box;
+
+  const parts = glyph.parts || [];
+  let partsSvg = '';
+  const gap = 5;
+
+  switch (glyph.layout) {
+    case 'single': partsSvg = renderInnerItem(parts[0], box, color, sw, 'single'); break;
+    case 'tb': {
+      const avail = box.h - gap;
+      const r0 = getSplitRatio(parts[0], parts[1]);
+      const h0 = avail * r0, h1 = avail - h0;
+      partsSvg = renderInnerItem(parts[0], { x:box.x, y:box.y, w:box.w, h:h0 }, color, sw, 'tb')
+        + renderInnerItem(parts[1], { x:box.x, y:box.y+h0+gap, w:box.w, h:h1 }, color, sw, 'tb');
+      break;
+    }
+    case 'lr': {
+      const shared = hasSharedTimeBar(parts[0], parts[1]);
+      const sep = shared ? 12 : gap;
+      const avail = box.w - sep;
+      const r0 = getSplitRatio(parts[0], parts[1]);
+      const w0 = avail * r0, w1 = avail - w0;
+      const p0 = shared ? withoutMod(parts[0], 'timeR') : parts[0];
+      const p1 = shared ? withoutMod(parts[1], 'timeL') : parts[1];
+      const mx = box.x + w0 + sep / 2;
+      partsSvg = renderInnerItem(p0, { x:box.x, y:box.y, w:w0, h:box.h }, color, sw, 'lr')
+        + (shared ? `<path d="M ${mx} ${box.y+4} L ${mx} ${box.y+box.h-4}" ${st}/>` : '')
+        + renderInnerItem(p1, { x:box.x+w0+sep, y:box.y, w:w1, h:box.h }, color, sw, 'lr');
+      break;
+    }
+    case 'lr_b': {
+      const hh = (box.h - gap) / 2;
+      const gRes = hasActiveMods(glyph.groupMods) ? applyModsToBox(glyph.groupMods, { x:box.x, y:box.y, w:box.w, h:hh }, color, sw) : { modSvg:'', box:{ x:box.x, y:box.y, w:box.w, h:hh } };
+      const gb = gRes.box;
+      const shared = hasSharedTimeBar(parts[0], parts[1]);
+      const sep = shared ? 10 : gap;
+      const ghw = (gb.w - sep) / 2;
+      const p0 = shared ? withoutMod(parts[0], 'timeR') : parts[0];
+      const p1 = shared ? withoutMod(parts[1], 'timeL') : parts[1];
+      const mx = gb.x + ghw + sep / 2;
+      partsSvg = gRes.modSvg
+        + renderInnerItem(p0, { x:gb.x, y:gb.y, w:ghw, h:gb.h }, color, sw, 'lr_b')
+        + (shared ? `<path d="M ${mx} ${gb.y+2} L ${mx} ${gb.y+gb.h-2}" ${st}/>` : '')
+        + renderInnerItem(p1, { x:gb.x+ghw+sep, y:gb.y, w:ghw, h:gb.h }, color, sw, 'lr_b')
+        + renderInnerItem(parts[2], { x:box.x, y:box.y+hh+gap, w:box.w, h:hh }, color, sw, 'lr_b');
+      break;
+    }
+    case 't_lr': {
+      const hh = (box.h - gap) / 2;
+      const gRes = hasActiveMods(glyph.groupMods) ? applyModsToBox(glyph.groupMods, { x:box.x, y:box.y+hh+gap, w:box.w, h:hh }, color, sw) : { modSvg:'', box:{ x:box.x, y:box.y+hh+gap, w:box.w, h:hh } };
+      const gb = gRes.box;
+      const shared = hasSharedTimeBar(parts[1], parts[2]);
+      const sep = shared ? 10 : gap;
+      const ghw = (gb.w - sep) / 2;
+      const p1 = shared ? withoutMod(parts[1], 'timeR') : parts[1];
+      const p2 = shared ? withoutMod(parts[2], 'timeL') : parts[2];
+      const mx = gb.x + ghw + sep / 2;
+      partsSvg = renderInnerItem(parts[0], { x:box.x, y:box.y, w:box.w, h:hh }, color, sw, 't_lr')
+        + gRes.modSvg
+        + renderInnerItem(p1, { x:gb.x, y:gb.y, w:ghw, h:gb.h }, color, sw, 't_lr')
+        + (shared ? `<path d="M ${mx} ${gb.y+2} L ${mx} ${gb.y+gb.h-2}" ${st}/>` : '')
+        + renderInnerItem(p2, { x:gb.x+ghw+sep, y:gb.y, w:ghw, h:gb.h }, color, sw, 't_lr');
+      break;
+    }
+    case 'tb_r': {
+      const hw = (box.w - gap) / 2;
+      const gRes = hasActiveMods(glyph.groupMods) ? applyModsToBox(glyph.groupMods, { x:box.x, y:box.y, w:hw, h:box.h }, color, sw) : { modSvg:'', box:{ x:box.x, y:box.y, w:hw, h:box.h } };
+      const gb = gRes.box, ghh = (gb.h - gap) / 2;
+      partsSvg = gRes.modSvg
+        + renderInnerItem(parts[0], { x:gb.x, y:gb.y, w:gb.w, h:ghh }, color, sw, 'tb_r')
+        + renderInnerItem(parts[1], { x:gb.x, y:gb.y+ghh+gap, w:gb.w, h:ghh }, color, sw, 'tb_r')
+        + renderInnerItem(parts[2], { x:box.x+hw+gap, y:box.y, w:hw, h:box.h }, color, sw, 'tb_r');
+      break;
+    }
+    case 'l_tb': {
+      const hw = (box.w - gap) / 2;
+      const gRes = hasActiveMods(glyph.groupMods) ? applyModsToBox(glyph.groupMods, { x:box.x+hw+gap, y:box.y, w:hw, h:box.h }, color, sw) : { modSvg:'', box:{ x:box.x+hw+gap, y:box.y, w:hw, h:box.h } };
+      const gb = gRes.box, ghh = (gb.h - gap) / 2;
+      partsSvg = renderInnerItem(parts[0], { x:box.x, y:box.y, w:hw, h:box.h }, color, sw, 'l_tb')
+        + gRes.modSvg
+        + renderInnerItem(parts[1], { x:gb.x, y:gb.y, w:gb.w, h:ghh }, color, sw, 'l_tb')
+        + renderInnerItem(parts[2], { x:gb.x, y:gb.y+ghh+gap, w:gb.w, h:ghh }, color, sw, 'l_tb');
+      break;
+    }
+    case 'q4': {
+      const hw = (box.w - gap) / 2, hh = (box.h - gap) / 2;
+      partsSvg = renderInnerItem(parts[0], { x:box.x, y:box.y, w:hw, h:hh }, color, sw, 'q4')
+        + renderInnerItem(parts[1], { x:box.x+hw+gap, y:box.y, w:hw, h:hh }, color, sw, 'q4')
+        + renderInnerItem(parts[2], { x:box.x, y:box.y+hh+gap, w:hw, h:hh }, color, sw, 'q4')
+        + renderInnerItem(parts[3], { x:box.x+hw+gap, y:box.y+hh+gap, w:hw, h:hh }, color, sw, 'q4');
+      break;
+    }
+    case 'tb3': {
+      const th = (box.h - gap * 2) / 3;
+      partsSvg = [0,1,2].map(i => renderInnerItem(parts[i], { x:box.x, y:box.y+(th+gap)*i, w:box.w, h:th }, color, sw, 'tb3')).join('');
+      break;
+    }
+    case 'lr3': {
+      const tw = (box.w - gap * 2) / 3;
+      partsSvg = [0,1,2].map(i => renderInnerItem(parts[i], { x:box.x+(tw+gap)*i, y:box.y, w:tw, h:box.h }, color, sw, 'lr3')).join('');
+      break;
+    }
+    case 'a_pipe_b': {
+      const pipeGap = 12;
+      const avail = box.w - pipeGap;
+      const r0 = getSplitRatio(parts[0], parts[1]);
+      const w0 = avail * r0, w1 = avail - w0;
+      const mx = box.x + w0 + pipeGap / 2;
+      partsSvg = renderInnerItem(parts[0], { x:box.x, y:box.y, w:w0, h:box.h }, color, sw, 'a_pipe_b')
+        + `<path d="M ${mx} ${box.y+4} L ${mx} ${box.y+box.h-4}" ${st}/>`
+        + renderInnerItem(parts[1], { x:box.x+w0+pipeGap, y:box.y, w:w1, h:box.h }, color, sw, 'a_pipe_b');
+      break;
+    }
+  }
+  return modSvg + partsSvg;
+}
+
+function renderGlyphSVG(glyph, color = 'currentColor', size = 36) {
+  const sw = Math.max(1.0, +(size * 0.030).toFixed(2));
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100">${renderGlyphCore(glyph, color, sw)}</svg>`;
+}
+
+// =========================================================
+// 3. UI 制御
+// =========================================================
+let activeCategory = 'すべて', activeSlotIndex = 0, activeModScope = 'whole', editingGlyphId = null;
+let builderState = { layout:'tb', parts:[{id:'big',rot:0,mods:{}},{id:'person',rot:0,mods:{}},{id:'color',rot:0,mods:{}}], mods:{}, groupMods:{} };
+
+const escapeHtml = s => s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel-view').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+
+const CAT_ORDER = ['自然・時間','人・感覚','色','触覚・味覚','感情','動作・思考','性質・概念','生活・道具','方位・数・機能','疑問詞','数学'];
+
+const ID_ORDER = [
+  // 自然・時間
+  'sun','moon','fire','water','grass','stone','wind','earth',
+  'c_time','c_moment','c_free_time','c_busy','c_now','c_again','c_cycle',
+  'c_today','c_yesterday','c_tomorrow','c_morning','c_evening','c_week',
+  'c_front','c_back','c_past','c_future','c_first','c_last',
+  'c_weather','c_rain','c_evaporate','c_thunder','c_river','c_magma','c_steam','c_ice','c_hotwater',
+  'c_mountain','c_forest','c_tree','c_bamboo','c_flower','c_vege','c_vege_place','c_paddy',
+  'c_island','c_sea','c_sky','c_cloud','c_snow','c_star','c_spring','c_summer','c_autumn','c_winter',
+  'c_dog','c_cat','c_bird','c_wing','c_fish','c_whale','c_shell','c_crust','c_insect','c_fox','c_bacteria','c_ferment',
+
+  // 人・感覚
+  'person','c_i','c_you','c_they','c_king','c_adult','c_adult_male','c_adult_female','c_father','c_mother','c_family','c_friend','c_lover','c_child','c_people','animal',
+  'head','heart','eye','color','ear','sound','mouth','word','tongue','taste','nose','smell','hand','touch','foot','road',
+  'c_belly','c_sleep','c_dream','c_health','c_grow','c_age','c_reality',
+
+  // 色
+  'c_white','c_gray','c_black','c_red','c_pink','c_brown','c_blue','c_lightblue','c_navy','c_green','c_yellow','c_purple',
+
+  // 触覚・味覚
+  'c_smooth','c_rough','c_soft','c_hard','c_pain','c_press','c_hot','c_cold',
+  'c_umami','c_sweet','c_salty','c_sour','c_bitter','c_spicy','c_gentle_taste','c_food','c_tea','c_sake',
+
+  // 感情（基本8感情 → 複合感情を1つ目の部首順に整列）
+  'fun','lonely','like','dislike','hope','surprise','anger','fear',
+  'c_excitement','c_immoral','c_guilt','c_dominate','c_love',
+  'c_curiosity','c_melancholy','c_pride','c_respect',
+  'c_optimistic','c_sarcasm','c_pessimistic','c_fight_spirit','c_anxious',
+  'c_contempt','c_hatred','c_jealousy',
+  'c_regret','c_despair',
+  'c_shame','c_dissatisfied','c_disappoint','c_awe',
+  'c_destiny',
+
+  // 動作・思考
+  'c_look','c_listen','c_smell_act','c_eat','c_speak','c_touch_act','c_walk','c_hold','c_wear','c_write',
+  'c_think','c_study','c_learn_word','c_teach','c_ask','c_reply','c_convince','c_exam','c_hide','c_compare',
+  'c_create','c_destroy','c_train','c_battle','c_win','c_lose','c_gather','c_roll',
+  'c_return','c_run','c_fly','c_swim','c_exit','c_enter','c_stand','c_sit','c_die','c_live','c_change_act',
+  'c_open','c_close','c_help','c_buy','c_sell','c_borrow','c_lend','c_start','c_end','c_know','c_forget','c_feel','c_work','c_play','c_wait','c_choose','c_explain',
+
+  // 性質・概念
+  'male','female','good','bad','heavy','light','power','weak','relation','free','active','rest',
+  'matter','concept','tool','nature','question','answer','big','small','give','receive',
+  'c_eternal','c_cont','c_sharp','c_same','c_diff','c_mutual','c_certain','c_possible',
+  'c_plan','c_chance','c_habit','c_tradition','c_secret','c_spread',
+  'c_law','c_politics','c_right_law','c_eval','c_peace','c_correct',
+  'c_easy','c_difficult','c_casual','c_limit','c_depend',
+  'c_name','c_meaning','c_premise','c_conclusion','c_sign','c_trace','c_prophecy','c_history',
+
+  // 生活・道具
+  'c_house','c_room','c_stay','c_stay_act','c_school','c_furnace','c_wheel','c_car','c_weapon','c_pc',
+  'c_pipe','c_thread','c_sew','c_paper','c_jewel','c_money','c_music','c_phone','c_burn','c_raw',
+
+  // 方位・数・機能
+  'up','down','right','left','c_east','c_west','c_south','c_north',
+  'c_place','c_edge','c_around','c_point','c_line','c_plane','c_space','c_big_size','c_wide','c_long','c_thick','c_core',
+  'n0','all','n1','c_multi','n2','c_half','n3','n4','n5','n6','n7','n8','n9',
+  'c_10','c_10_rev','c_100','c_100_rev','c_number','c_1st','c_2nd','c_order',
+  'move','reverse','change','boundary','circle','t_2L','t_2R','t_3L','t_3R',
+
+  // 疑問詞
+  'c_what','c_who','c_when','c_where','c_why','c_how',
+
+  // 数学
+  'c_diff_calc','c_integ','c_dim','c_mul','c_div','c_pow','c_log'
+];
+
+const ID_RANK = Object.fromEntries(ID_ORDER.map((id, i) => [id, i]));
+const CAT_RANK = Object.fromEntries(CAT_ORDER.map((c, i) => [c, i]));
+
+function isBaseRadicalId(id) {
+  return !!(BASE_RADICALS[id] || (PAIR_MAP[id] && BASE_RADICALS[PAIR_MAP[id]]));
+}
+
+function getGroupTier(g) {
+  // 0: 基本部首, 1: 部首＋逆のみ, 2: その他すべての文字
+  if (g.type === '部首') return 0;
+  const m = g.mods || {};
+  const onlyReverse = !!m.reverse && !m.move && !m.circle && !m.circle2 && !m.square && !m.boundH && !m.timeL && !m.timeR;
+  if (onlyReverse && g.layout === 'single' && g.parts && g.parts.length === 1 && isBaseRadicalId(g.parts[0].id)) return 1;
+  return 2;
+}
+
+function sortDictSemantically(list) {
+  return list.slice().sort((a, b) => {
+    const ta = getGroupTier(a);
+    const tb = getGroupTier(b);
+    if (ta !== tb) return ta - tb;
+    const ca = CAT_RANK[a.category] ?? 999;
+    const cb = CAT_RANK[b.category] ?? 999;
+    if (ca !== cb) return ca - cb;
+    const ia = ID_RANK[a.id] ?? 9999;
+    const ib = ID_RANK[b.id] ?? 9999;
+    if (ia !== ib) return ia - ib;
+    return (a.meaning || '').localeCompare(b.meaning || '', 'ja');
+  });
+}
+
+function renderCategories() {
+  const cats = ['すべて', ...[...new Set(DICT.map(g => g.category))].sort((a, b) => (CAT_RANK[a] ?? 999) - (CAT_RANK[b] ?? 999))];
+  const el = document.getElementById('catPills');
+  el.innerHTML = cats.map(c => `<button class="pill ${c===activeCategory?'active':''}" data-cat="${c}">${c}</button>`).join('');
+  el.querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => { activeCategory = p.dataset.cat; renderCategories(); renderDictGrid(); }));
+}
+
+function getInsertText(g) {
+  const mode = document.getElementById('insertMode').value;
+  if (mode === 'plain') {
+    if (g.stem) return `${g.stem}${g.okuri || ''}`;
+    const first = g.meaning.split('・')[0];
+    return /^[\u4E00-\u9FFF\u3005\u3400-\u4DBF]+$/.test(first) ? first : `[${first}]`;
+  }
+  if (mode === 'stem' && g.stem) return g.stem;
+  return `[${g.meaning.split('・')[0]}]`;
+}
+
+function renderDictGrid() {
+  const q = document.getElementById('dictSearch').value.trim().toLowerCase();
+  const list = sortDictSemantically(DICT.filter(g => (activeCategory==='すべて'||g.category===activeCategory) && (!q || g.meaning.toLowerCase().includes(q) || (g.stem && g.stem.includes(q)) || g.id.toLowerCase().includes(q))));
+  document.getElementById('dictCount').textContent = `${list.length}語`;
+  const grid = document.getElementById('dictGrid'); grid.innerHTML = '';
+  list.forEach(g => {
+    const el = document.createElement('div'); el.className = 'glyph-item';
+    el.title = `${g.meaning} (${g.type})`;
+    el.innerHTML = `<span class="glyph-tag">${g.type==='部首'?'部':''}</span>${renderGlyphSVG(g,'#1c212b',36)}<div class="glyph-label">${escapeHtml(g.meaning.split('・')[0])}</div>`;
+    el.addEventListener('click', () => {
+      const inp = document.getElementById('editorInput'), txt = getInsertText(g);
+      const s = inp.selectionStart, e = inp.selectionEnd;
+      inp.value = inp.value.slice(0,s) + txt + inp.value.slice(e);
+      inp.selectionStart = inp.selectionEnd = s + txt.length; inp.focus(); updatePreview();
+    });
+    grid.appendChild(el);
+  });
+}
+
+const KANJI_RE = /[\u4E00-\u9FFF\u3005\u3400-\u4DBF]/;
+
+function buildKanjiIndex() {
+  const map = new Map();
+  const PURE_KANJI_RE = /^[\u4E00-\u9FFF\u3005\u3007\u3400-\u4DBF]+$/;
+  const addKey = (key, g) => {
+    if (!key) return;
+    const k = key.trim();
+    // Strictly pure kanji only: NEVER swallow hiragana/katakana okurigana!
+    if (!k || !PURE_KANJI_RE.test(k)) return;
+    if (!map.has(k)) map.set(k, g);
+  };
+  // Pass 1: メインの漢字 (mainKanji / stem / first pure-kanji meaning) — 常に最優先
+  DICT.forEach(g => {
+    const main = g.mainKanji || g.stem;
+    if (main) addKey(main, g);
+    else {
+      const first = (g.meaning || '').split(/[・、,（）()]/)[0]?.trim();
+      if (first && /^[\u4E00-\u9FFF\u3005\u3400-\u4DBF]+$/.test(first)) addKey(first, g);
+    }
+  });
+  // Pass 2: サブの漢字 (subKanji) — メインに未登録のキーのみ割り当て
+  DICT.forEach(g => {
+    if (Array.isArray(g.subKanji)) {
+      g.subKanji.forEach(sk => addKey(sk, g));
+    }
+  });
+  // Pass 3: 既存意味の純漢字トークン
+  DICT.forEach(g => {
+    (g.meaning || '').split(/[・、,（）()]/).forEach(part => {
+      const p = part.trim();
+      if (p && /^[\u4E00-\u9FFF\u3005\u3400-\u4DBF]+$/.test(p)) addKey(p, g);
+    });
+  });
+  // Pass 3: extra single-kanji / common-stem aliases
+  const extraAliases = {
+    '守':'c_certain', '古':'c_past',
+    '返':'c_return', '京':'c_place', '勉':'c_study', '頑':'c_train', '張':'c_train',
+    '休':'rest', '沖':'c_sea', '撮':'c_look', '溜':'receive', '感':'c_feel',
+    '的':'concept', '意':'c_meaning', '所':'c_place', '焦':'c_anxious', '格':'c_order',
+    '過':'c_past', '歓':'c_excitement', '蘇':'c_return',
+
+    
+    // 日常漢字の拡充（純漢字のみ・送り仮名は完全保持）
+    // 一人称・二人称・人・職業・役割
+    '僕':'c_i', '俺':'c_i', '己':'c_i', '君':'c_you', '汝':'c_you',
+    '彼':'c_they', '奴':'person', '方':'person', '氏':'person', '様':'person',
+    '者':'person', '員':'person', '民':'c_people', '衆':'c_people', '客':'person',
+    '医':'c_health', '師':'c_teach', '士':'person', '匠':'c_create', '芸':'c_create',
+    '夫':'c_adult_male', '妻':'c_adult_female', '嫁':'c_adult_female', '婿':'c_adult_male',
+    '祖':'c_family', '孫':'c_child', '甥':'c_child', '姪':'c_child', '娘':'c_adult_female',
+    '兄':'c_family', '弟':'c_family', '姉':'c_family', '妹':'c_family',
+    '伯':'c_family', '叔':'c_family', '幼':'c_child', '童':'c_child', '児':'c_child',
+    '乳':'c_child', '老人':'c_age', '爺':'c_age', '婆':'c_age', '翁':'c_age',
+    '殿':'c_king', '姫':'female', '妃':'female', '皇':'c_king', '帝':'c_king',
+    '臣':'c_respect', '兵':'c_battle', '将':'c_king', '隊':'c_gather', '団':'c_gather',
+    '群':'c_gather', '班':'c_gather', '組':'c_gather', '課':'c_work', '部':'c_gather',
+    '係':'relation', '長':'big', '副':'c_2nd', '補':'c_help', '助':'c_help',
+    // 身体・健康・状態
+    '体':'person', '身':'person', '肉':'matter', '骨':'c_hard', '皮':'matter',
+    '肌':'c_smooth', '髪':'c_black', '毛':'c_soft', '爪':'c_sharp', '牙':'c_sharp',
+    '歯':'c_hard', '唇':'mouth', '顎':'head', '頬':'head', '額':'head',
+    '眉':'eye', '瞳':'eye', '涙':'water', '汗':'water', '血':'c_red',
+    '息':'wind', '呼吸':'wind', '声':'sound', '喉':'mouth', '首':'head',
+    '肩':'hand', '腕':'hand', '肘':'hand', '指':'hand', '掌':'hand',
+    '拳':'c_battle', '胸':'heart', '背':'c_back', '腰':'c_belly', '尻':'c_back',
+    '脚':'foot', '膝':'foot', '踵':'foot', '脳':'head', '肺':'wind',
+    '胃':'c_belly', '腸':'c_belly', '筋':'power', '脈':'c_cycle', '症':'c_pain',
+    '疾':'c_pain', '傷':'c_pain', '怪我':'c_pain', '熱':'fire', '咳':'sound',
+    '治':'c_health', '療':'c_health', '薬':'c_health', '診':'c_look', '眠':'c_sleep',
+    '疲':'rest', '倦':'rest', '憩':'rest', '癒':'c_health', '快':'like',
+    '健':'c_health', '康':'c_health', '元気':'c_health', '調':'c_how', '具合':'c_how',
+    // 時間・暦・頻度
+    '年':'earth', '歳':'earth', '期':'c_time', '旬':'c_time', '刻':'c_time',
+    '秒':'c_moment', '瞬':'c_moment', '頃':'c_time', '折':'c_time', '際':'c_edge',
+    '昨':'c_yesterday', '今':'c_now', '現':'c_now', '昔':'c_past', '旧':'c_past',
+    '既':'c_past', '未':'c_future', '来':'c_future', '将':'c_future', '永':'c_eternal',
+    '久':'c_long', '暫':'c_moment', '常':'c_eternal', '平':'c_same', '毎':'c_cycle',
+    '度':'c_cycle', '回':'c_roll', '遍':'c_cycle', '頻':'c_multi', '稀':'small',
+    '昼':'sun', '午':'sun', '夕':'c_evening', '晩':'moon', '宵':'moon',
+    '暁':'c_morning', '曙':'c_morning', '曜':'c_cycle', '暦':'c_time', '祝':'like',
+    // 場所・建物・自然・地理
+    '都':'c_place', '府':'c_place', '県':'c_place', '区':'c_place', '町':'c_place',
+    '村':'c_place', '里':'c_place', '街':'c_place', '郷':'c_place', '域':'c_place',
+    '界':'c_place', '領':'c_place', '州':'c_place', '境':'boundary', '隅':'c_edge',
+    '角':'c_sharp', '奥':'c_back', '底':'down', '頂':'up', '側':'c_edge',
+    '脇':'c_edge', '横':'c_line', '縦':'c_line', '斜':'c_line', '距':'c_long',
+    '離':'free', '途':'road', '路':'road', '街路':'road', '橋':'road',
+    '港':'c_sea', '岸':'c_edge', '浜':'c_sea', '湾':'c_sea', '礁':'stone',
+    '岳':'c_mountain', '峰':'c_mountain', '丘':'c_mountain', '坂':'road', '谷':'down',
+    '渓':'c_river', '沢':'c_river', '滝':'c_river', '泉':'water', '井':'water',
+    '砂':'stone', '岩':'stone', '鉱':'stone', '泥':'earth', '塵':'small',
+    '灰':'c_gray', '煙':'c_steam', '霧':'c_cloud', '霞':'c_cloud', '霜':'c_ice',
+    '露':'water', '嵐':'wind', '吹':'wind', '雷':'c_thunder', '稲':'c_thunder',
+    '虹':'color', '陽':'sun', '陰':'moon', '影':'moon', '光':'sun',
+    '輝':'sun', '照':'sun', '炎':'fire', '焔':'fire', '炭':'c_black',
+    '油':'water', '波':'water', '潮':'c_sea', '洪':'water', '湧':'water',
+    // 建物・生活空間・交通
+    '店':'c_place', '館':'c_house', '堂':'c_house', '閣':'c_house', '殿':'c_house',
+    '城':'c_house', '塔':'up', '寺':'c_house', '社':'c_house', '宮':'c_house',
+    '院':'c_house', '庁':'c_house', '局':'c_house', '署':'c_house', '園':'c_place',
+    '階':'up', '段':'c_order', '廊':'road', '扉':'c_open', '門':'c_open',
+    '戸':'c_open', '壁':'boundary', '柱':'c_tree', '床':'down', '棚':'tool',
+    '机':'tool', '椅':'c_sit', '台':'tool', '鏡':'c_look', '皿':'receive',
+    '器':'receive', '瓶':'receive', '缶':'receive', '袋':'receive', '箱':'receive',
+    '籠':'receive', '鍵':'c_close', '鎖':'relation', '針':'c_sharp', '紐':'c_thread',
+    '縄':'c_thread', '布':'matter', '服':'c_wear', '衣':'c_wear', '靴':'foot',
+    '帽':'head', '傘':'c_rain', '駅':'c_place', '港':'c_place', '軌':'road',
+    '鉄':'stone', '鋼':'stone', '銅':'stone', '銀':'c_gray', '金':'stone',
+    '鉛':'stone', '塩':'c_salty', '糖':'c_sweet', '米':'c_food', '麦':'c_food',
+    '豆':'c_vege', '芋':'c_vege', '栗':'c_vege', '梨':'c_food', '桃':'c_pink',
+    '梅':'c_flower', '桜':'c_flower', '松':'c_tree', '杉':'c_tree', '柳':'c_tree',
+    '葉':'grass', '枝':'c_tree', '根':'c_tree', '幹':'c_tree', '種':'grass',
+    '芽':'grass', '実':'c_food', '稲':'grass', '苔':'grass', '芝':'grass',
+    // 動物
+    '馬':'animal', '牛':'animal', '羊':'animal', '豚':'animal', '鹿':'animal',
+    '熊':'animal', '虎':'animal', '狼':'animal', '猿':'animal', '兎':'animal',
+    '鼠':'animal', '蛇':'animal', '蛙':'animal', '亀':'animal', '龍':'animal',
+    '鶴':'c_bird', '鷹':'c_bird', '鷲':'c_bird', '鳩':'c_bird', '鶏':'c_bird',
+    '雀':'c_bird', '烏':'c_bird', '鴨':'c_bird', '鯉':'c_fish', '鮭':'c_fish',
+    '鮪':'c_fish', '鯛':'c_fish', '蝶':'c_insect', '蜂':'c_insect', '蟻':'c_insect',
+    '蝉':'c_insect', '蚊':'c_insect', '蜘蛛':'c_insect',
+    // 動作・日常動詞の語幹
+    '洗':'water', '拭':'hand', '掃':'hand', '磨':'hand', '削':'hand',
+    '切':'c_sharp', '割':'c_div', '折':'c_change_act', '曲':'c_roll', '伸':'big',
+    '縮':'small', '拡':'big', '広':'c_wide', '狭':'small', '閉':'c_close',
+    '塞':'c_close', '包':'receive', '被':'c_wear', '脱':'give', '着':'c_wear',
+    '履':'c_wear', '巻':'c_roll', '結':'relation', '繋':'relation', '解':'answer',
+    '緩':'c_soft', '締':'c_hard', '固':'c_hard', '柔':'c_soft', '濡':'water',
+    '乾':'wind', '凍':'c_ice', '溶':'water', '沸':'c_hotwater', '煮':'c_hotwater',
+    '蒸':'c_steam', '焼':'c_burn', '炒':'c_burn', '揚':'c_burn', '炊':'c_burn',
+    '刻':'c_sharp', '混':'c_gather', '注':'water', '溢':'water', '流':'water',
+    '滴':'water', '沈':'down', '浮':'up', '漂':'water', '溺':'water',
+    '落':'down', '降':'down', '倒':'down', '崩':'c_destroy', '壊':'c_destroy',
+    '折':'c_destroy', '破':'c_destroy', '裂':'c_destroy', '傷':'c_pain', '損':'bad',
+    '直':'c_correct', '修':'c_create', '整':'c_correct', '揃':'c_same', '並':'c_same',
+    '積':'up', '置':'c_place', '載':'up', '乗':'c_car', '運':'c_walk',
+    '届':'give', '送':'give', '渡':'give', '譲':'give', '与':'give',
+    '授':'give', '配':'give', '捨':'give', '棄':'give', '抜':'give',
+    '引':'receive', '押':'c_press', '叩':'hand', '殴':'c_battle', '蹴':'foot',
+    '跳':'up', '飛':'c_fly', '翔':'c_fly', '舞':'c_fly', '登':'up',
+    '昇':'up', '越':'up', '超':'up', '追':'c_run', '逃':'c_run',
+    '避':'free', '防':'c_certain', '拒':'dislike', '断':'bad', '禁':'bad',
+    '許':'good', '認':'good', '承':'good', '賛':'good', '応':'c_reply',
+    '報':'c_explain', '告':'c_explain', '伝':'c_explain', '示':'c_look', '表':'c_front',
+    '現':'c_front', '顕':'c_front', '映':'c_look', '写':'c_look', '描':'c_create',
+    '画':'c_create', '塗':'color', '染':'color', '飾':'good', '装':'c_wear',
+    '計':'c_number', '測':'c_number', '量':'c_number', '数':'c_number', '算':'c_number',
+    '加':'big', '減':'small', '増':'big', '倍':'c_mul',
+    '残':'c_back', '余':'big', '欠':'small', '不足':'small', '満':'all',
+    '充':'all', '済':'c_end', '了':'c_end', '完':'all', '遂':'c_end',
+    '果':'c_end', '達':'c_end', '成':'c_create', '築':'c_create', '設':'c_create',
+    '造':'c_create', '産':'c_create', '生':'active', '育':'c_grow', '養':'c_grow',
+    '培':'c_grow', '殖':'big', '枯':'rest', '衰':'c_age', '老':'c_age',
+    '亡':'c_die', '失':'small', '滅':'c_die', '消':'c_die', '去':'c_exit',
+    '訪':'c_walk', '招':'c_gather', '迎':'receive', '接':'relation', '触':'c_touch_act',
+    '握':'c_hold', '掴':'c_hold', '抱':'c_hold', '背':'c_hold', '担':'c_hold',
+    '支':'c_help', '援':'c_help', '救':'c_help', '護':'c_certain', '衛':'c_certain',
+    '備':'c_plan', '準':'c_plan', '企':'c_plan', '計':'c_plan', '図':'c_plan',
+    '試':'c_exam', '検':'c_exam', '査':'c_exam', '調':'c_ask', '探':'c_ask',
+    '捜':'c_ask', '求':'hope', '望':'hope', '願':'hope', '祈':'hope',
+    '誓':'c_certain', '信':'c_certain', '疑':'question', '迷':'question', '惑':'question',
+    '悩':'c_anxious', '苦':'c_pain', '困':'c_difficult', '難':'c_difficult', '易':'c_easy',
+    '慣':'c_habit', '熟':'c_know', '悟':'c_know', '察':'c_know', '判':'c_choose',
+    '裁':'c_law', '罰':'bad', '賞':'good', '誉':'c_pride', '褒':'good',
+    '叱':'anger', '責':'anger', '謝':'c_regret', '悔':'c_regret', '許':'good',
+    '耐':'c_eternal', '忍':'c_eternal', '辛':'c_pain', '怖':'fear', '恐':'fear',
+    '怯':'fear', '驚':'surprise', '愕':'surprise', '笑':'fun', '微笑':'like',
+    '泣':'lonely', '叫':'sound', '怒':'anger', '喜':'like', '悦':'like',
+    '楽':'fun', '愉':'fun', '嬉':'like', '愛':'c_love', '恋':'c_love',
+    '好':'like', '嫌':'dislike', '憎':'c_hatred', '妬':'c_jealousy', '羨':'hope',
+    '恥':'c_shame', '憧':'hope', '敬':'c_respect', '尊':'c_respect', '慕':'like',
+    '懐':'c_melancholy', '寂':'lonely', '孤':'free', '独':'free', '虚':'small',
+    // 形容・性質・抽象概念
+    '良':'good', '善':'good', '優':'good', '秀':'good', '美':'good',
+    '妙':'good', '奇':'surprise', '珍':'surprise', '怪':'question', '異':'c_diff',
+    '別':'c_diff', '特':'c_1st', '殊':'c_1st', '普':'c_same', '通':'road',
+    '凡':'c_same', '並':'c_same', '似':'c_same', '等':'c_same', '均':'c_same',
+    '真':'c_correct', '実':'c_reality', '本':'c_core', '正':'c_correct', '確':'c_certain',
+    '偽':'bad', '嘘':'bad', '虚':'bad', '誤':'bad', '悪':'bad',
+    '凶':'bad', '災':'bad', '禍':'bad', '幸':'like', '福':'like',
+    '吉':'good', '栄':'good', '盛':'big', '豊':'big', '富':'c_money',
+    '貧':'small', '乏':'small', '貴':'heavy', '賤':'light', '廉':'light',
+    '安':'c_peace', '危':'fear', '険':'fear', '安全':'c_peace', '危険':'fear',
+    '深':'down', '浅':'up', '濃':'heavy', '淡':'light', '厚':'c_thick',
+    '薄':'c_soft', '太':'c_thick', '細':'small', '重':'heavy', '軽':'light',
+    '強':'power', '弱':'weak', '鋭':'c_sharp', '鈍':'weak', '速':'c_run',
+    '早':'c_morning', '遅':'c_back', '緩':'c_soft', '急':'c_run', '激':'power',
+    '烈':'power', '猛':'power', '穏':'c_peace', '静':'c_peace', '騒':'sound',
+    '喧':'sound', '静寂':'c_peace', '賑':'fun', '繁':'big', '寂':'lonely',
+    '温':'fire', '暖':'fire', '涼':'c_cold', '寒':'c_cold', '暑':'c_hot',
+    '熱':'c_hot', '冷':'c_cold', '清':'water', '澄':'water', '濁':'bad',
+    '汚':'bad', '潔':'good', '純':'good', '精':'good', '鮮':'color',
+    '明':'sun', '暗':'moon', '淡':'light', '黒':'c_black', '白':'c_white',
+    '赤':'c_red', '青':'c_blue', '緑':'c_green', '黄':'c_yellow', '紫':'c_purple',
+    '紺':'c_navy', '灰':'c_gray', '茶':'c_brown', '桃':'c_pink', '紅':'c_red',
+    '蒼':'c_blue', '碧':'c_blue', '朱':'c_red', '漆':'c_black', '翠':'c_green',
+    // 社会・学問・情報・接続
+    '世':'all', '界':'c_place', '公':'c_people', '私':'c_i', '官':'c_politics',
+    '政':'c_politics', '法':'c_law', '律':'c_law', '令':'c_law', '規':'c_law',
+    '制':'c_law', '則':'c_law', '権':'c_right_law', '義':'c_correct', '理':'concept',
+    '由':'concept', '因':'c_sign', '果':'c_conclusion', '縁':'relation', '系':'relation',
+    '属':'relation', '種':'concept', '類':'concept', '型':'concept', '式':'c_law',
+    '版':'c_char', '紙':'c_paper', '冊':'c_paper', '巻':'c_paper', '章':'c_char',
+    '節':'c_order', '項':'c_order', '条':'c_law', '文':'c_char', '字':'c_char',
+    '句':'word', '語':'word', '詞':'word', '談':'c_speak', '論':'c_think',
+    '説':'c_explain', '話':'c_speak', '述':'c_explain', '記':'c_history', '録':'c_history',
+    '誌':'c_paper', '籍':'c_paper', '書':'c_write', '筆':'c_write', '墨':'c_black',
+    '図':'c_char', '表':'c_char', '絵':'color', '画':'color', '像':'c_look',
+    '音':'sound', '楽':'c_music', '響':'sound', '律':'c_music', '節':'c_music',
+    '技':'tool', '術':'tool', '工':'c_create', '職':'c_work', '業':'c_work',
+    '務':'c_work', '労':'c_work', '働':'c_work', '営':'c_work', '商':'c_buy',
+    '販':'c_sell', '買':'c_buy', '売':'c_sell', '購':'c_buy', '貿':'c_sell',
+    '経':'c_money', '済':'c_money', '財':'c_money', '資':'c_money', '価':'c_money',
+    '値':'c_money', '費':'c_money', '税':'c_money', '賃':'c_money', '給':'c_money',
+    '貯':'receive', '蔵':'receive', '庫':'receive', '損':'bad', '益':'good',
+    '利':'good', '得':'receive', '勝':'c_win', '敗':'c_lose', '負':'c_lose',
+    '競':'c_battle', '争':'c_battle', '戦':'c_battle', '闘':'c_battle', '攻':'c_battle',
+    '守':'c_certain', '防':'c_certain', '平':'c_peace', '和':'c_peace', '協':'c_mutual',
+    '合':'c_gather', '併':'c_gather', '共':'relation', '同':'c_same', '相':'c_mutual',
+    '互':'c_mutual', '反':'reverse', '逆':'reverse', '対':'c_compare', '比':'c_compare',
+    '差':'c_diff', '違':'c_diff', '他':'c_diff', '別':'c_diff', '各':'all',
+    '全':'all', '総':'all', '皆':'all', '悉':'all', '諸':'c_multi',
+    '数':'c_multi', '多':'big', '少':'small', '微':'small', '巨':'big',
+    '甚':'big', '極':'c_1st', '最':'c_1st', '初':'c_first', '始':'c_start',
+    '終':'c_end', '末':'c_last', '元':'c_core', '素':'c_core', '核':'c_core',
+    '軸':'c_core', '柱':'c_core', '基':'c_core', '礎':'c_core', '土':'earth',
+    '位':'c_order', '置':'c_place', '順':'c_order', '序':'c_order', '列':'c_line',
+    '級':'c_order', '等':'c_order', '番':'c_order', '号':'c_number', '個':'matter',
+    '件':'concept', '事':'concept', '物':'matter', '品':'matter', '材':'matter',
+    '料':'matter', '具':'tool', '器':'tool', '械':'tool', '装':'tool',
+    '置':'tool', '備':'tool', '網':'relation', '線':'c_line', '点':'c_point',
+    '面':'c_plane', '円':'circle', '球':'circle', '輪':'c_wheel', '環':'circle',
+    '縁':'c_edge', '枠':'boundary', '幅':'c_wide', '丈':'c_long', '寸':'small',
+    '里':'c_long', '億':'big', '兆':'big', '万':'big', '千':'c_100',
+    '参':'n3', '弐':'n2', '壱':'n1', '拾':'c_10', '両':'n2',
+    '双':'n2', '単':'n1', '複':'c_multi', '零':'n0', '無':'n0',
+    '有':'matter', '在':'c_place', '存':'active', '居':'c_live', '住':'c_live',
+    '宿':'c_stay', '泊':'c_stay_act', '定':'c_certain', '決':'c_choose', '選':'c_choose',
+    '択':'c_choose', '可':'c_possible', '能':'c_possible', '不':'bad', '非':'bad',
+    '否':'bad', '未':'c_future', '要':'heavy', '需':'hope', '必':'c_certain',
+    '然':'nature', '当':'c_correct', '適':'good', '宜':'good', '妥':'good',
+    '至':'c_end', '及':'c_end', '致':'c_end', '従':'c_order', '因':'c_sign',
+    '故':'c_why', '何':'c_what', '誰':'c_who', '孰':'c_who', '幾':'c_how',
+    '如':'c_how', '斯':'c_how', '此':'c_now', '彼':'c_they', '其':'matter',
+    '之':'matter', '々':'c_again',
+
+    // 検証で見つかった高頻度日常漢字の追加補完
+    '顔':'head', '新':'c_start', '飲':'c_eat', '安':'c_peace', '気':'heart',
+    '眩':'sun', '旅':'c_walk', '綺':'good', '麗':'good', '識':'c_know',
+    '自':'circle', '病':'c_pain', '様':'c_how', '子':'c_child', '確':'c_certain',
+    '聴':'c_listen', '庭':'c_place', '市':'c_gather', '場':'c_place', '主':'c_core',
+    '舞':'fun', '台':'c_place', '客':'person', '席':'c_place', '拍':'hand',
+    '国':'c_place', '船':'c_car', '機':'tool', '化':'c_change_act', '明':'sun',
+    '込':'c_enter', '努':'c_train', '叶':'hope', '諦':'c_end', '練':'c_train',
+    '習':'c_study', '次':'c_2nd', '必':'c_certain', '時':'c_time', '仲':'relation',
+    '約':'c_plan', '束':'c_gather', '交':'c_mutual',
+    // 高頻度熟語（自然な意味対応を優先）
+    '安心':'c_peace', '確認':'c_certain', '練習':'c_train', '約束':'c_plan',
+    '旅行':'c_walk', '病気':'c_pain', '病院':'c_place', '飛行機':'c_fly',
+    '文化':'c_tradition', '仲間':'c_friend', '市場':'c_place', '舞台':'c_place',
+    '客席':'c_place', '拍手':'like', '努力':'c_train', '知識':'c_know',
+    '自分':'c_i', '自身':'circle', '様子':'c_how',
+    '綺麗':'good', '子供':'c_child', 
+    '安心感':'c_peace', '主役':'c_core',
+    '一時':'c_moment', '時期':'c_time', '時代':'c_history',
+ '続':'c_eternal', '保':'c_eternal',
+    '帰':'c_return', '覚':'c_know', '暮':'c_live', '払':'c_buy', '急':'c_run',
+    '寝':'c_sleep', '眠':'c_sleep', '季':'c_cycle', '池':'c_sea', '湖':'c_sea',
+    '歌':'c_music', '曲':'c_music', '飯':'c_food', '料理':'c_food', '室':'c_room',
+    '名':'c_name', '連絡':'c_phone', '使':'c_touch_act', '行':'c_walk', '来':'c_walk', '向':'c_walk',
+    // 送り仮名・表記ゆれ補完（16語）
+    '甘':'c_sweet', '苦':'c_bitter', '正':'c_correct', '負':'c_lose', '勝':'c_win',
+    '誇':'c_pride', '憎':'c_hatred', '優':'c_gentle_taste', '答':'c_reply', '書':'c_write',
+    '多':'big', '起':'c_stand', '紫':'c_purple', '金':'c_money', '湯':'c_hotwater', '電':'c_thunder',
+    // 漢数字
+    '〇':'n0', '零':'n0', '一':'n1', '二':'n2', '三':'n3', '四':'n4',
+    '五':'n5', '六':'n6', '七':'n7', '八':'n8', '九':'n9', '十':'c_10', '百':'c_100',
+    // 自然な熟語エイリアス（意味ズレ防止）
+    '大切':'heavy', '大事':'heavy', '人間':'person', '上手':'good', '下手':'bad',
+    '自然':'nature', '問題':'question', '解決':'answer',
+    // 高頻度熟語マッピング（漢字を残さず自然なぎゅんのに）
+    '大変':'c_difficult', '会社':'c_work', '会議':'c_speak', '温度':'c_hot',
+    '距離':'c_long', '元気':'c_health', '果物':'c_food', '汁物':'c_food', '毛布':'c_soft',
+    // 気象・自然・季節
+    '暖':'c_spring', '温':'c_hot', '暑':'c_hot', '涼':'c_autumn', '寒':'c_cold',
+    '吹':'wind', '降':'c_rain', '晴':'sun', '曇':'c_cloud', '嵐':'c_weather',
+    '波':'water', '潮':'c_sea', '岸':'earth', '浜':'earth', '砂':'stone', '岩':'stone',
+    '谷':'c_mountain', '峰':'c_mountain', '林':'c_forest', '枝':'c_tree', '葉':'grass',
+    '根':'grass', '種':'grass', '実':'c_food', '米':'c_paddy', '麦':'grass', '豆':'c_vege',
+    '泉':'water', '滝':'c_river', '河':'c_river', '沼':'c_sea', '湾':'c_sea',
+    '陸':'earth', '野':'earth', '原':'earth', '丘':'c_mountain', '坂':'road', '田':'c_paddy',
+    // 食べ物・生活・道具・場所・文化
+    '果':'c_food', '物':'matter', '汁':'water', '酢':'c_sour', '塩':'c_salty', '糖':'c_sweet',
+    '油':'water', '乳':'water', '肉':'c_food', '卵':'c_food', '鍋':'tool', '皿':'tool',
+    '杯':'tool', '箸':'tool', '箱':'receive', '袋':'receive', '瓶':'receive', '缶':'receive',
+    '布':'c_thread', '毛':'grass', '服':'c_wear', '衣':'c_wear', '靴':'foot', '帽':'head',
+    '傘':'tool', '鍵':'tool', '窓':'c_open', '扉':'c_open', '壁':'boundary', '床':'earth',
+    '橋':'road', '塔':'c_house', '駅':'c_car', '港':'c_sea', '店':'c_buy', '庫':'c_house',
+    '館':'c_house', '社':'c_work', '会':'c_gather', '寺':'c_house', '城':'c_house',
+    '堂':'c_house', '院':'c_house', '校':'c_school', '園':'c_forest',
+    '本':'c_paper', '冊':'c_paper', '筆':'tool', '絵':'color', '図':'concept', '表':'concept',
+    '字':'c_char', '文':'word', '章':'word', '詩':'word', '劇':'fun', '映':'c_look',
+    '画':'color', '声':'sound', '響':'sound', '鏡':'c_look', '灯':'sun', '鐘':'sound',
+    '針':'c_sharp', '鎖':'relation', '網':'relation', '輪':'c_wheel', '球':'circle', '玉':'c_jewel',
+    '宝':'c_jewel', '銀':'stone', '銅':'stone', '鉄':'stone', '鋼':'stone', '財':'c_money',
+    '富':'c_money', '価':'c_eval', '値':'c_eval', '費':'c_money', '税':'c_money', '給':'give',
+    '賞':'good', '罰':'bad',
+    // 動詞・動作・状態
+    '語':'c_speak', '述':'c_speak', '唱':'c_music', '叫':'c_speak', '笑':'fun', '泣':'lonely',
+    '怖':'fear', '驚':'surprise', '喜':'like', '悲':'lonely', '疲':'rest', '跳':'c_fly',
+    '登':'up', '進':'c_walk', '退':'c_return', '去':'c_exit', '寄':'c_gather', '散':'free',
+    '離':'free', '残':'c_eternal', '止':'rest', '停':'rest', '憩':'rest', '動':'move',
+    '揺':'change', '回':'c_roll', '転':'c_roll', '折':'change', '曲':'change', '伸':'big',
+    '縮':'small', '増':'big', '減':'small', '加':'big', '引':'receive', '押':'give',
+    '抜':'c_exit', '差':'c_diff', '刺':'c_pain', '切':'boundary', '割':'c_div', '壊':'c_destroy',
+    '破':'c_destroy', '倒':'down', '落':'down', '沈':'down', '浮':'up', '流':'c_river',
+    '注':'water', '洗':'water', '干':'sun', '乾':'wind', '湿':'water', '濡':'water',
+    '拭':'c_touch_act', '掃':'c_touch_act', '磨':'c_smooth', '塗':'color', '染':'color',
+    '描':'c_write', '写':'c_write', '刷':'c_write', '読':'c_look', '覧':'c_look', '眺':'c_look',
+    '望':'hope', '探':'question', '捜':'question', '尋':'c_ask', '問':'question', '訪':'c_walk',
+    '迎':'receive', '送':'give', '届':'give', '渡':'give', '運':'move', '搬':'move',
+    '乗':'c_car', '追':'c_run', '逃':'c_run', '避':'free', '現':'c_reality', '示':'give',
+    '指':'hand', '導':'road', '誘':'relation', '招':'receive', '呼':'c_speak', '召':'receive',
+    '頼':'hope', '願':'hope', '祈':'hope', '謝':'c_respect', '許':'good', '認':'answer',
+    '承':'receive', '断':'bad', '拒':'dislike', '禁':'bad', '防':'c_certain', '備':'c_plan',
+    '整':'good', '治':'c_health', '直':'c_correct', '修':'c_create', '補':'c_help', '改':'change',
+    '替':'change', '換':'change', '移':'move', '譲':'give', '得':'receive', '失':'small',
+    '拾':'receive', '投':'give', '放':'free', '置':'c_place', '据':'c_place', '設':'c_create',
+    '建':'c_house', '築':'c_house', '造':'c_create', '製':'c_create', '産':'c_create',
+    '育':'c_grow', '養':'c_grow', '飼':'c_dog', '植':'grass', '刈':'grass', '摘':'hand',
+    '採':'receive', '捕':'receive', '獲':'receive', '釣':'c_fish', '狩':'animal',
+    '闘':'c_battle', '競':'c_battle', '争':'c_battle', '敗':'c_lose', '討':'c_battle',
+    '撃':'c_battle', '打':'hand', '殴':'anger', '蹴':'foot', '噛':'mouth', '咬':'mouth',
+    '救':'c_help', '援':'c_help', '支':'c_help', '抱':'relation', '握':'hand', '掴':'hand',
+    '撫':'c_touch_act', '叩':'hand', '鳴':'sound', '輝':'sun', '照':'sun', '陰':'moon',
+    '影':'moon', '住':'c_house', '居':'c_place', '在':'c_reality', '存':'c_reality',
+    '関':'relation', '係':'relation', '属':'relation', '伴':'relation', '従':'c_respect',
+    '連':'relation', '結':'relation', '繋':'relation', '組':'relation', '編':'c_thread',
+    '織':'c_thread', '包':'receive', '覆':'receive', '完':'c_last', '了':'c_last',
+    '成':'c_create', '遂':'c_last', '達':'c_last', '満':'all', '欠':'small', '乏':'small',
+    '調':'question', '査':'question', '検':'question', '測':'c_number', '計':'c_number',
+    '算':'c_number', '比':'c_compare', '較':'c_compare', '判':'c_choose', '決':'c_choose',
+    '定':'c_eternal', '択':'c_choose', '利':'good', '活':'active', '労':'c_work',
+    '勤':'c_work', '務':'c_work', '仕':'c_work', '事':'concept', '業':'c_work', '職':'c_work',
+    '役':'c_work', '担':'heavy', '任':'heavy', '命':'active', '令':'c_law', '制':'c_law',
+    '御':'c_law', '管':'c_law', '理':'head', '統':'c_1st', '率':'c_1st', '協':'c_help',
+    '賛':'good', '反':'reverse', '対':'reverse', '異':'c_diff', '似':'c_same', '等':'c_same',
+    '並':'relation', '列':'c_line', '順':'c_order', '第':'c_order', '最':'c_1st',
+    '末':'c_last', '先':'c_front', '背':'c_back', '裏':'c_back', '内':'receive', '中':'c_core',
+    '間':'c_time', '周':'c_around', '辺':'c_edge', '近':'small', '遠':'big', '距':'c_long',
+    '幅':'c_wide', '厚':'c_thick', '薄':'small', '深':'big', '浅':'small', '短':'small',
+    '狭':'small', '細':'small', '速':'power', '早':'c_front', '遅':'c_back', '旧':'c_past',
+    '若':'c_child', '幼':'c_child', '鮮':'color', '清':'water', '潔':'good', '汚':'bad',
+    '濁':'bad', '純':'c_same', '真':'c_correct', '偽':'bad', '誤':'bad', '善':'good',
+    '劣':'weak', '美':'good', '醜':'bad', '貴':'heavy', '賤':'light', '貧':'small',
+    '豊':'big', '穏':'c_peace', '静':'c_peace', '騒':'sound', '賑':'fun', '激':'power',
+    '鋭':'c_sharp', '鈍':'weak', '固':'c_hard', '堅':'c_hard', '軟':'c_soft', '荒':'c_rough',
+    '渋':'c_bitter', '濃':'heavy', '淡':'light', '快':'fun', '爽':'wind', '幸':'fun',
+    '福':'fun', '災':'bad', '禍':'bad', '危':'fear', '険':'fear', '難':'c_difficult',
+    '易':'c_easy', '簡':'c_easy', '単':'n1', '複':'c_multi', '雑':'c_difficult', '特':'c_1st',
+    '別':'c_diff', '普':'c_same', '通':'road', '常':'c_eternal', '標':'c_order', '準':'c_order',
+    '基':'earth', '原':'c_first', '則':'c_law', '規':'c_law', '律':'c_law', '案':'c_plan',
+    '議':'c_speak', '論':'c_speak', '談':'c_speak', '説':'c_explain', '解':'answer',
+    '釈':'answer', '義':'good', '緒':'relation', '念':'head', '想':'c_think', '慮':'c_think',
+    '志':'hope', '希':'hope', '期':'hope', '予':'c_future', '像':'c_look', '憶':'c_know',
+    '信':'good', '疑':'question', '迷':'question', '惑':'question', '困':'c_difficult',
+    '悩':'c_anxious', '憂':'lonely', '鬱':'lonely', '悔':'c_regret', '誉':'c_pride',
+    '尊':'c_respect', '敬':'c_respect', '恋':'c_lover', '恨':'c_hatred', '嫉':'c_jealousy',
+    '妬':'c_jealousy', '羨':'c_jealousy', '慈':'c_love', '憐':'c_love'
+  };
+  Object.entries(extraAliases).forEach(([k, id]) => {
+    const g = DICT.find(x => x.id === id);
+    if (g) addKey(k, g);
+  });
+  const keys = [...map.keys()].sort((a, b) => b.length - a.length);
+  return { map, keys };
+}
+
+function parsePlainSegment(seg, index) {
+  const out = [];
+  let i = 0;
+  let buf = '';
+  const flush = () => { if (buf) { out.push({ type:'text', value:buf }); buf = ''; } };
+  while (i < seg.length) {
+    let matched = false;
+    if (KANJI_RE.test(seg[i])) {
+      for (const k of index.keys) {
+        if (seg.startsWith(k, i)) {
+          flush();
+          out.push({ type:'glyph', glyph:index.map.get(k), raw:k });
+          i += k.length;
+          matched = true;
+          break;
+        }
+      }
+    }
+    if (!matched) {
+      buf += seg[i];
+      i++;
+    }
+  }
+  flush();
+  return out;
+}
+
+function parseTokens(text) {
+  const index = buildKanjiIndex();
+  const rawTokens = [];
+  const regex = /\[([^\]]+)\]/g;
+  let last = 0, m;
+  while ((m = regex.exec(text)) !== null) {
+    if (m.index > last) rawTokens.push(...parsePlainSegment(text.slice(last, m.index), index));
+    const g = findGlyphByKey(m[1]);
+    rawTokens.push(g ? { type:'glyph', glyph:g, raw:m[1] } : { type:'text', value:m[0] });
+    last = regex.lastIndex;
+  }
+  if (last < text.length) rawTokens.push(...parsePlainSegment(text.slice(last), index));
+
+  // Automatically collapse horizontal spaces placed between two adjacent Gyunno glyphs
+  const cleaned = [];
+  for (let i = 0; i < rawTokens.length; i++) {
+    const t = rawTokens[i];
+    if (
+      t.type === 'text' &&
+      /^[ \t\u3000]+$/.test(t.value) &&
+      cleaned.length > 0 &&
+      cleaned[cleaned.length - 1].type === 'glyph' &&
+      i + 1 < rawTokens.length &&
+      rawTokens[i + 1].type === 'glyph'
+    ) {
+      continue; // Remove separator space between adjacent converted glyphs
+    }
+    cleaned.push(t);
+  }
+  return cleaned;
+}
+
+function updatePreview() {
+  const text = document.getElementById('editorInput').value;
+  const size = parseInt(document.getElementById('previewSize').value, 10);
+  const color = document.getElementById('previewColor').value;
+  const bg = document.getElementById('previewBg').value;
+  const box = document.getElementById('previewBox');
+  box.style.fontSize = size + 'px'; box.style.color = color; box.style.backgroundColor = bg;
+  box.innerHTML = '';
+  parseTokens(text).forEach(t => {
+    if (t.type === 'text') box.appendChild(document.createTextNode(t.value));
+    else {
+      const span = document.createElement('span'); span.className = 'gyunno-inline';
+      span.title = `${t.glyph.meaning}（クリックでレシピ確認・修正）`;
+      span.innerHTML = renderGlyphSVG(t.glyph, color, Math.round(size * 1.15));
+      span.addEventListener('click', () => {
+        const bar = document.getElementById('recipeBar');
+        const names = (t.glyph.parts || []).map(p => {
+          const f = DICT.find(d => d.id === p.id);
+          return (f ? f.meaning.split('・')[0] : p.id) + (p.rot ? `(${p.rot}°)` : '');
+        }).join(' + ');
+        const mods = Object.keys(t.glyph.mods || {}).filter(k => t.glyph.mods[k]).join(', ');
+        bar.innerHTML = `<span><strong>${escapeHtml(t.glyph.meaning)}</strong>：${t.glyph.layout} [${escapeHtml(names)}]${mods ? ' ＋機能(' + mods + ')' : ''}</span><button class="btn btn-sm" id="btnEditRecipe">ビルダーで修正</button>`;
+        document.getElementById('btnEditRecipe').addEventListener('click', () => loadGlyphIntoBuilder(t.glyph));
+      });
+      box.appendChild(span);
+    }
+  });
+}
+
+async function exportPreviewAsPng() {
+  const text = document.getElementById('editorInput').value;
+  if (!text.trim()) { showToast('文章を入力してください'); return; }
+  const fontSize = parseInt(document.getElementById('previewSize').value, 10);
+  const color = document.getElementById('previewColor').value;
+  const bg = document.getElementById('previewBg').value;
+  const tokens = parseTokens(text);
+  const glyphSize = Math.round(fontSize * 1.15), scale = 2, maxWidth = 760, pad = 32, lineHeight = Math.round(fontSize * 1.85);
+  const imgCache = new Map();
+  for (const t of tokens) {
+    if (t.type === 'glyph' && !imgCache.has(t.glyph.id)) {
+      const svgStr = renderGlyphSVG(t.glyph, color, glyphSize * scale);
+      const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+      const img = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = url; });
+      imgCache.set(t.glyph.id, img);
+    }
+  }
+  const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+  const fontStack = `${fontSize}px -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif`;
+  ctx.font = fontStack;
+  const lines = [[]]; let curX = 0;
+  tokens.forEach(t => {
+    if (t.type === 'glyph') {
+      const w = glyphSize + 2;
+      if (curX + w > maxWidth - pad * 2 && lines[lines.length-1].length > 0) { lines.push([]); curX = 0; }
+      lines[lines.length-1].push({ kind:'glyph', glyph:t.glyph, w }); curX += w;
+    } else {
+      for (const ch of t.value) {
+        if (ch === '\n') { lines.push([]); curX = 0; }
+        else {
+          const w = ctx.measureText(ch).width;
+          if (curX + w > maxWidth - pad * 2 && lines[lines.length-1].length > 0) { lines.push([]); curX = 0; }
+          lines[lines.length-1].push({ kind:'char', ch, w }); curX += w;
+        }
+      }
+    }
+  });
+  const totalH = pad * 2 + lines.length * lineHeight;
+  canvas.width = maxWidth * scale; canvas.height = totalH * scale;
+  ctx.scale(scale, scale);
+  ctx.fillStyle = bg; ctx.fillRect(0,0,maxWidth,totalH);
+  ctx.fillStyle = color; ctx.font = fontStack; ctx.textBaseline = 'middle';
+  lines.forEach((line, li) => {
+    let x = pad, y = pad + li * lineHeight + lineHeight / 2;
+    line.forEach(item => {
+      if (item.kind === 'char') ctx.fillText(item.ch, x, y);
+      else { const img = imgCache.get(item.glyph.id); if (img) ctx.drawImage(img, x + 1, y - glyphSize / 2, glyphSize, glyphSize); }
+      x += item.w;
+    });
+  });
+  const a = document.createElement('a'); a.download = `gyunno_${Date.now()}.png`; a.href = canvas.toDataURL('image/png'); a.click();
+  showToast('PNG画像を保存しました');
+}
+
+const getSlotCount = l => l==='single'?1:(['tb','lr','a_pipe_b'].includes(l)?2:(l==='q4'?4:3));
+const getSlotLabels = l => ({
+  single:['中央 (100%)'], tb:['上 (1/2)','下 (1/2)'], lr:['左 (1/2)','右 (1/2)'],
+  lr_b:['左上 (1/4)','右上 (1/4)','下 (1/2)'], t_lr:['上 (1/2)','左下 (1/4)','右下 (1/4)'],
+  tb_r:['左上 (1/4)','左下 (1/4)','右 (1/2)'], l_tb:['左 (1/2)','右上 (1/4)','右下 (1/4)'],
+  q4:['左上','右上','左下','右下'], tb3:['上','中','下'], lr3:['左','中','右'], a_pipe_b:['A','B']
+}[l] || ['1','2','3']);
+
+function getAvailableModScopes(layout) {
+  const scopes = [{ key: 'whole', label: '全体' }];
+  if (layout === 'lr_b') scopes.push({ key: 'group', label: '上2つ(1+2)' });
+  else if (layout === 't_lr') scopes.push({ key: 'group', label: '下2つ(2+3)' });
+  else if (layout === 'tb_r') scopes.push({ key: 'group', label: '左2つ(1+2)' });
+  else if (layout === 'l_tb') scopes.push({ key: 'group', label: '右2つ(2+3)' });
+  const c = getSlotCount(layout);
+  for (let i = 0; i < c; i++) scopes.push({ key: 'p' + i, label: 'パーツ' + (i + 1) });
+  return scopes;
+}
+
+function getModsObjForScope(scope) {
+  if (scope === 'whole') { builderState.mods = builderState.mods || {}; return builderState.mods; }
+  if (scope === 'group') { builderState.groupMods = builderState.groupMods || {}; return builderState.groupMods; }
+  const idx = parseInt(scope.slice(1), 10);
+  if (builderState.parts[idx]) {
+    builderState.parts[idx].mods = builderState.parts[idx].mods || {};
+    return builderState.parts[idx].mods;
+  }
+  return builderState.mods;
+}
+
+function renderBuilder() {
+  const count = getSlotCount(builderState.layout), labels = getSlotLabels(builderState.layout);
+  if (activeSlotIndex >= count) activeSlotIndex = 0;
+  const scopes = getAvailableModScopes(builderState.layout);
+  if (!scopes.some(s => s.key === activeModScope)) activeModScope = 'whole';
+
+  document.getElementById('activeSlotBadge').textContent = `スロット${activeSlotIndex + 1}（${labels[activeSlotIndex]}）`;
+  const slotsEl = document.getElementById('builderSlots'); slotsEl.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const p = builderState.parts[i], g = DICT.find(d => d.id === p.id) || { meaning:p.id, layout:'single', parts:[p] };
+    const pModNames = Object.keys(p.mods || {}).filter(k => p.mods[k]);
+    const slot = document.createElement('div'); slot.className = 'part-slot';
+    slot.style.borderColor = i === activeSlotIndex ? 'var(--primary)' : 'var(--border)';
+    slot.style.background = i === activeSlotIndex ? 'var(--primary-bg)' : '#fafbfc';
+    slot.innerHTML = `<div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;" class="s-sel">
+      <div style="width:36px;height:36px;background:#fff;border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;">${renderGlyphSVG({layout:'single',parts:[p]},'#1c212b',28)}</div>
+      <div><div style="font-size:0.78rem;font-weight:700;">${labels[i]}${pModNames.length ? ` <span class="badge">装飾${pModNames.length}</span>` : ''}</div><div style="font-size:0.76rem;color:var(--muted);">${escapeHtml(g.meaning.split('・')[0])}</div></div>
+    </div><button type="button" class="btn btn-sm btn-scope-p">装飾</button>`;
+    slot.querySelector('.s-sel').addEventListener('click', () => { activeSlotIndex = i; renderBuilder(); });
+    slot.querySelector('.btn-scope-p').addEventListener('click', () => { activeModScope = 'p' + i; renderBuilder(); });
+    slotsEl.appendChild(slot);
+  }
+
+  // Render modifier scope buttons
+  const scopeBar = document.getElementById('modScopeBar');
+  if (scopeBar) {
+    scopeBar.innerHTML = '';
+    scopes.forEach(sc => {
+      const mObj = getModsObjForScope(sc.key);
+      const cnt = Object.values(mObj).filter(Boolean).length;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pill' + (activeModScope === sc.key ? ' active' : '');
+      b.textContent = sc.label + (cnt ? `(${cnt})` : '');
+      b.addEventListener('click', () => { activeModScope = sc.key; renderBuilder(); });
+      scopeBar.appendChild(b);
+    });
+  }
+
+  const curMods = getModsObjForScope(activeModScope);
+  document.querySelectorAll('#builderMods .mod-toggle').forEach(b => b.classList.toggle('active', !!curMods[b.dataset.mod]));
+  document.getElementById('btnUpdateGlyph').style.display = editingGlyphId ? 'inline-flex' : 'none';
+  document.getElementById('btnDeleteGlyph').style.display = editingGlyphId ? 'inline-flex' : 'none';
+  const gObj = { layout:builderState.layout, parts:builderState.parts.slice(0,count), mods:builderState.mods, groupMods:builderState.groupMods };
+  document.getElementById('bpLg').innerHTML = renderGlyphSVG(gObj, '#1c212b', 128);
+  document.getElementById('bpMd').innerHTML = renderGlyphSVG(gObj, '#1c212b', 42);
+  document.getElementById('bpSm').innerHTML = renderGlyphSVG(gObj, '#1c212b', 24);
+}
+
+function renderBuilderPartGrid() {
+  const q = document.getElementById('builderPartSearch').value.trim().toLowerCase();
+  const grid = document.getElementById('builderPartGrid'); grid.innerHTML = '';
+  sortDictSemantically(DICT.filter(g => g.type === '部首' && (!q || g.meaning.toLowerCase().includes(q) || (g.stem && g.stem.includes(q)) || g.id.toLowerCase().includes(q)))).forEach(g => {
+    const el = document.createElement('div'); el.className = 'glyph-item';
+    el.innerHTML = `${renderGlyphSVG(g,'#1c212b',34)}<div class="glyph-label">${escapeHtml(g.meaning.split('・')[0])}</div>`;
+    el.addEventListener('click', () => {
+      builderState.parts[activeSlotIndex] = { id:g.id, rot:0, mods:{} };
+      const c = getSlotCount(builderState.layout);
+      if (activeSlotIndex + 1 < c) activeSlotIndex++;
+      renderBuilder();
+    });
+    grid.appendChild(el);
+  });
+}
+
+function renderAllInspect() {
+  const q = document.getElementById('inspectSearch').value.trim().toLowerCase();
+  const grid = document.getElementById('allInspectGrid'); grid.innerHTML = '';
+  sortDictSemantically(DICT.filter(g => !q || g.meaning.toLowerCase().includes(q) || (g.stem && g.stem.includes(q)))).forEach(g => {
+    const el = document.createElement('div'); el.className = 'glyph-item';
+    el.innerHTML = `<span class="glyph-tag">${g.type==='部首'?'部':''}</span>${renderGlyphSVG(g,'#1c212b',44)}<div class="glyph-label" style="white-space:normal;">${escapeHtml(g.meaning)}</div>`;
+    el.addEventListener('click', () => loadGlyphIntoBuilder(g));
+    grid.appendChild(el);
+  });
+}
+
+function loadGlyphIntoBuilder(glyph) {
+  editingGlyphId = glyph.type === '文字' ? glyph.id : null;
+  const isLegacyPipe = glyph.layout === 'a_pipe_b';
+  builderState.layout = isLegacyPipe ? 'lr' : (glyph.layout || 'single');
+  builderState.parts = [0,1,2].map(i => glyph.parts[i] ? { id:glyph.parts[i].id, rot:glyph.parts[i].rot||0, mods:{...(glyph.parts[i].mods||{})} } : { id:['n1','person','color'][i], rot:0, mods:{} });
+  if (isLegacyPipe) {
+    builderState.parts[0].mods.timeR = true;
+    builderState.parts[1].mods.timeL = true;
+  }
+  builderState.mods = { ...(glyph.mods || {}) };
+  builderState.groupMods = { ...(glyph.groupMods || {}) };
+  activeModScope = 'whole';
+  document.getElementById('builderLayout').value = builderState.layout;
+  const partsM = (glyph.meaning || '').split(/[・、,]/).map(s => s.trim()).filter(Boolean);
+  const mainVal = glyph.mainKanji || glyph.stem || partsM[0] || '';
+  const subArr = Array.isArray(glyph.subKanji) ? glyph.subKanji : partsM.filter(x => x !== mainVal);
+  document.getElementById('newMainKanji').value = mainVal;
+  document.getElementById('newSubKanji').value = subArr.join('、');
+  activeSlotIndex = 0;
+  document.querySelector('.tab-btn[data-tab="builder"]').click();
+  renderBuilder();
+}
+
+function refreshAll() {
+  renderCategories(); renderDictGrid(); renderBuilderPartGrid(); renderAllInspect(); renderBuilder(); updatePreview();
+}
+
+document.getElementById('builderLayout').addEventListener('change', e => { builderState.layout = e.target.value; renderBuilder(); });
+document.querySelectorAll('#builderMods .mod-toggle').forEach(b => b.addEventListener('click', () => {
+  const key = b.dataset.mod;
+  const m = getModsObjForScope(activeModScope);
+  const nextVal = !m[key];
+  m[key] = nextVal;
+  // Sync adjacent timeR <-> timeL on side-by-side pairs
+  const pairsMap = builderState.layout === 'lr' ? [0, 1] : (builderState.layout === 'lr_b' ? [0, 1] : (builderState.layout === 't_lr' ? [1, 2] : null));
+  if (pairsMap && activeModScope.startsWith('p')) {
+    const idx = parseInt(activeModScope.slice(1), 10);
+    const [L, R] = pairsMap;
+    if (idx === L && key === 'timeR' && builderState.parts[R]) {
+      builderState.parts[R].mods = builderState.parts[R].mods || {};
+      builderState.parts[R].mods.timeL = nextVal;
+    } else if (idx === R && key === 'timeL' && builderState.parts[L]) {
+      builderState.parts[L].mods = builderState.parts[L].mods || {};
+      builderState.parts[L].mods.timeR = nextVal;
+    }
+  }
+  renderBuilder();
+}));
+document.getElementById('btnResetBuilder').addEventListener('click', () => {
+  editingGlyphId = null;
+  builderState = { layout:'tb', parts:[{id:'sun',rot:0,mods:{}},{id:'earth',rot:0,mods:{}},{id:'color',rot:0,mods:{}}], mods:{}, groupMods:{} }; activeModScope = 'whole';
+  document.getElementById('builderLayout').value = 'tb';
+  document.getElementById('newMainKanji').value = ''; document.getElementById('newSubKanji').value = '';
+  activeSlotIndex = 0; renderBuilder();
+});
+
+function getPrimaryKanji(g) {
+  if (g.mainKanji) return g.mainKanji.trim();
+  if (g.stem) return g.stem.trim();
+  return (g.meaning || '').split(/[・、,]/)[0].trim();
+}
+
+function saveBuilderGlyph(isUpdate) {
+  const mainKanji = document.getElementById('newMainKanji').value.trim();
+  if (!mainKanji) { showToast('漢字を入力してください'); return; }
+
+  // メインの漢字が既に他エントリのメインと重複していないかチェック
+  const dup = DICT.find(g => (!isUpdate || g.id !== editingGlyphId) && getPrimaryKanji(g) === mainKanji);
+  if (dup) {
+    showToast(`「${mainKanji}」は既にメインの漢字として登録されています`);
+    return;
+  }
+
+  const rawSubs = document.getElementById('newSubKanji').value.trim();
+  const subKanji = [...new Set(
+    rawSubs.split(/[、,，\s　/・]+/).map(s => s.trim()).filter(s => s && s !== mainKanji)
+  )];
+  const meaning = [mainKanji, ...subKanji].join('・');
+  const count = getSlotCount(builderState.layout);
+  const obj = {
+    id: isUpdate ? editingGlyphId : ('custom_' + Date.now()),
+    meaning,
+    mainKanji,
+    subKanji,
+    stem: mainKanji,
+    okuri: '',
+    category: (isUpdate ? (DICT.find(g => g.id === editingGlyphId)?.category || '文字') : '文字'),
+    type: '文字',
+    layout: builderState.layout,
+    parts: builderState.parts.slice(0,count).map(p=>({ id:p.id, rot:p.rot||0, mods:{...(p.mods||{})} })),
+    mods: {...builderState.mods},
+    groupMods: {...(builderState.groupMods||{})}
+  };
+  if (isUpdate) {
+    const idx = DICT.findIndex(g => g.id === editingGlyphId);
+    if (idx >= 0) DICT[idx] = obj;
+  } else DICT.unshift(obj);
+  saveDict(); refreshAll();
+  showToast(isUpdate ? `「${mainKanji}」を更新しました` : `「${mainKanji}」を登録しました`);
+}
+document.getElementById('btnSaveGlyph').addEventListener('click', () => saveBuilderGlyph(false));
+document.getElementById('btnUpdateGlyph').addEventListener('click', () => saveBuilderGlyph(true));
+document.getElementById('btnDeleteGlyph').addEventListener('click', () => {
+  if (!editingGlyphId || !confirm('この文字を削除しますか？')) return;
+  DICT = DICT.filter(g => g.id !== editingGlyphId);
+  editingGlyphId = null; saveDict(); refreshAll(); showToast('削除しました');
+});
+
+document.getElementById('btnExportSelfHtml').addEventListener('click', () => {
+  const clone = document.documentElement.cloneNode(true);
+  const emb = clone.querySelector('#embedded-app-data');
+  if (emb) emb.textContent = JSON.stringify(DICT);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type:'text/html;charset=utf-8' }));
+  a.download = `gyunno_studio_custom_${Date.now()}.html`; a.click();
+  showToast('編集済みHTMLを保存しました');
+});
+document.getElementById('btnExportJson').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(DICT, null, 2)], { type:'application/json' }));
+  a.download = `gyunno_dict_${Date.now()}.json`; a.click();
+});
+document.getElementById('importJsonFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const d = JSON.parse(ev.target.result);
+      if (Array.isArray(d)) { DICT = d; saveDict(); refreshAll(); showToast('読み込みました'); }
+    } catch { showToast('JSON形式が不正です'); }
+  };
+  r.readAsText(f);
+});
+document.getElementById('btnResetDict').addEventListener('click', () => {
+  if (!confirm('初期辞書に戻しますか？')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  DICT = [...buildRadicalsDict(), ...JSON.parse(JSON.stringify(DEFAULT_CHARS))];
+  refreshAll(); showToast('初期辞書に戻しました');
+});
+
+document.getElementById('editorInput').addEventListener('input', updatePreview);
+document.getElementById('previewSize').addEventListener('change', updatePreview);
+document.getElementById('previewColor').addEventListener('input', updatePreview);
+document.getElementById('previewBg').addEventListener('input', updatePreview);
+document.getElementById('dictSearch').addEventListener('input', renderDictGrid);
+document.getElementById('builderPartSearch').addEventListener('input', renderBuilderPartGrid);
+document.getElementById('inspectSearch').addEventListener('input', renderAllInspect);
+document.getElementById('btnExportPng').addEventListener('click', exportPreviewAsPng);
+
+
+document.getElementById('btnClearText').addEventListener('click', () => { document.getElementById('editorInput').value = ''; updatePreview(); });
+
+// 初期化
+loadDict();
+document.getElementById('brandLogo').innerHTML = renderGlyphSVG(findGlyphByKey('言葉') || DICT[0], '#2563eb', 28);
+refreshAll();
+document.getElementById('editorInput').value =
+  '私は今日、犬と森へ歩いた。黄色の花や青い川を見るととても楽しい！\n朝から夕方まで学校で学んで、夜は宿に泊まった。';
+updatePreview();
+</script>
+</body>
+</html>
